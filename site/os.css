@@ -257,10 +257,6 @@ body.framed #device {
   background: var(--c-grouped-bg);
   will-change: transform;
 }
-.page {
-  min-height: 100%;
-  background: var(--c-grouped-bg);
-}
 #window-glyph {
   position: absolute;
   left: 0;

@@ -30,8 +30,10 @@
 
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="os.css">
+  <link rel="stylesheet" href="apps.css">
   <link rel="modulepreload" href="js/os.js">
   <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="js/apps.js">
   <script type="module" src="js/os.js"></script>
 </head>
 <body>
@@ -254,6 +256,93 @@
       </div>
     </div>
   </main>
+
+  <template id="tpl-experience">
+    <div class="page" data-app="experience">
+      <div class="nav">
+        <div class="nav-bg"></div>
+        <div class="nav-line"></div>
+        <div class="nav-bar"><span class="nav-middle" aria-hidden="true">Опыт</span></div>
+      </div>
+      <div class="nav-large"><h2 class="nav-title">Опыт</h2></div>
+      <div class="content">
+        <section class="section first reveal" style="--i: 0">
+          <h3 class="section-head">2026&nbsp;— сейчас</h3>
+          <div class="card">
+            <div class="row row-job">
+              <div class="row-body">
+                <div class="row-title">Surf</div>
+                <div class="row-sub">Flutter-разработчик</div>
+                <div class="row-detail">Корпоративные мобильные приложения для&nbsp;ритейла&nbsp;и&nbsp;логистики.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section headed reveal" style="--i: 1">
+          <h3 class="section-head">2024&nbsp;— сейчас</h3>
+          <div class="card">
+            <div class="row row-job">
+              <div class="row-body">
+                <div class="row-title">NotDoneByOne</div>
+                <div class="row-sub">Основатель, CEO</div>
+                <div class="row-detail">Продуктовая команда. Отвечаю за&nbsp;продукт, людей и&nbsp;мобильную&nbsp;разработку.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section headed reveal" style="--i: 2">
+          <h3 class="section-head">Образование</h3>
+          <div class="card">
+            <div class="row row-job">
+              <div class="row-body">
+                <div class="row-title">Воронежский государственный университет</div>
+                <div class="row-sub">ПММ, прикладная информатика</div>
+                <div class="row-detail">Магистерская работа&nbsp;— ИИ-ассистент для&nbsp;разбора тренировок&nbsp;спортсменов.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-contacts">
+    <div class="page" data-app="contacts">
+      <div class="nav">
+        <div class="nav-bg"></div>
+        <div class="nav-line"></div>
+        <div class="nav-bar"><span class="nav-middle" aria-hidden="true">Связь</span></div>
+      </div>
+      <div class="nav-large"><h2 class="nav-title">Связь</h2></div>
+      <div class="content">
+        <section class="section first reveal" style="--i: 0">
+          <p class="section-desc">Открыт к&nbsp;разговору о&nbsp;работе в&nbsp;команде, где&nbsp;нужно строить&nbsp;новое.</p>
+          <div class="card">
+            <div class="row row-contact">
+              <a class="row-body row-main" href="mailto:notdonebyone@internet.ru">
+                <span class="row-overline">Почта</span>
+                <span class="row-title">notdonebyone@internet.ru</span>
+              </a>
+              <button type="button" class="row-copy" data-copy="notdonebyone@internet.ru" aria-label="Скопировать: Почта"><svg aria-hidden="true"><use href="#g-doc_on_doc"/></svg></button>
+            </div>
+            <div class="row row-contact">
+              <a class="row-body row-main" href="https://github.com/n3xxxt" target="_blank" rel="noopener">
+                <span class="row-overline">GitHub</span>
+                <span class="row-title">github.com/n3xxxt</span>
+              </a>
+            </div>
+            <div class="row row-contact">
+              <a class="row-body row-main" href="https://notdonebyone.ru" target="_blank" rel="noopener">
+                <span class="row-overline">Команда</span>
+                <span class="row-title">notdonebyone.ru</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div id="toast" role="status" data-text="Скопировано"><span class="toast-text"></span></div>
+  </template>
 
   <svg hidden class="sprite" aria-hidden="true" focusable="false">
     <symbol id="g-person_crop_circle_fill" viewBox="0 0 512 512"><path d="M256.5 475Q166.5 475 102 410.5Q37.5 346 37.5 256Q37.5 166 101.5 101.5Q165.5 37 255.5 37Q344.5 37 409.5 102Q474.5 167 474.5 256Q474.5 346 410 410.5Q345.5 475 256.5 475ZM182.5 212Q182.5 246 204 269.5Q225.5 293 256.5 293Q287.5 293 308.5 269.5Q329.5 246 329.5 212Q329.5 180 308.5 156.5Q287.5 133 256.5 133Q225.5 133 204 156.5Q182.5 180 182.5 212ZM386.5 383Q371.5 361 337 345Q302.5 329 256.5 329Q210.5 329 176 345Q141.5 361 125.5 383L124.5 386Q176.5 441 256.5 441Q335.5 441 387.5 386Z"/></symbol>

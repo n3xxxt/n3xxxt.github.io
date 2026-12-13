@@ -15,6 +15,7 @@
   --c-segment-thumb: #FFFFFF;
   --c-green: #34C759;
   --c-tint: #C8401C;
+  --c-toast-bg: #000000D9;
 
   --c-page-bg: #FBFAF8;
   --c-page-surface: #F2F0EC;
@@ -153,6 +154,25 @@
   --statusbar-h: 36px;
   --statusbar-side: 34px;
 
+  --ios-inset: 16px;
+  --ios-corner: 10px;
+  --ios-row-min: 44px;
+  --ios-hairline: 0.5px;
+  --ios-section-gap: 35px;
+  --ios-section-first: 8px;
+  --ios-section-headed: 22px;
+  --ios-head-gap: 7px;
+  --nav-bar-h: 44px;
+  --nav-large-h: 52px;
+  --nav-edge: 16px;
+  --nav-bottom-pad: 8px;
+  --nav-title-threshold: 10px;
+  --nav-under-extent: 10px;
+  --nav-bg-alpha: 0.94;
+  --reveal-shift: 6%;
+  --r-pill: 999px;
+  --toast-gap: 16px;
+
   --dur-unlock: 550ms;
   --dur-relock: 300ms;
   --ease-out: cubic-bezier(0, 0, 0.58, 1);
@@ -166,6 +186,7 @@
   --dur-reveal: 450ms;
   --dur-reveal-step: 80ms;
   --dur-fade: 200ms;
+  --dur-nav-title: 150ms;
   --dur-toast: 1600ms;
   --dur-lg: 500ms;
   --dur-xs: 150ms;
@@ -196,6 +217,7 @@
     --c-segment-thumb: #636366;
     --c-green: #30D158;
     --c-tint: #F06A3F;
+    --c-toast-bg: #FFFFFFD9;
 
     --c-page-bg: #111113;
     --c-page-surface: #1A1A1D;

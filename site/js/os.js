@@ -8,6 +8,7 @@ import {
   springDescription,
   verticalDrag,
 } from './motion.js';
+import { mountApp, unmountApp } from './apps.js';
 
 const WEEKDAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
 const MONTHS_GENITIVE = [
@@ -370,13 +371,6 @@ function iconName(icon) {
   return name;
 }
 
-function mountApp(id, container) {
-  const page = document.createElement('div');
-  page.className = 'page';
-  page.dataset.app = id;
-  container.replaceChildren(page);
-}
-
 function launch(icon) {
   if (app || device.getAttribute('data-lock') !== 'unlocked') return;
   if (!(canvas.scale > 0)) throw new Error('os.js: приложение запущено до первой раскладки');
@@ -421,7 +415,7 @@ function finish() {
   setPhase('idle');
   appWindow.hidden = true;
   appWindow.setAttribute('aria-label', '');
-  windowContent.replaceChildren();
+  unmountApp(windowContent);
   glyph.hidden = true;
   glyph.replaceChildren();
   home.inert = false;
