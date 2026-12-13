@@ -247,7 +247,9 @@ body.framed #device {
   color: var(--c-lock-ink);
   cursor: pointer;
   outline-offset: -4px;
+  touch-action: none;
 }
+#lock[hidden] { display: none; }
 .lock-clock {
   display: flex;
   flex-direction: column;

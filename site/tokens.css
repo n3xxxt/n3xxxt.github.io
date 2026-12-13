@@ -153,6 +153,7 @@
 
   --dur-unlock: 550ms;
   --dur-relock: 300ms;
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
   --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
   --dur-hint: 1600ms;
   --ease-in-out: ease-in-out;
