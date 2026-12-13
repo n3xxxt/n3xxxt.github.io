@@ -238,6 +238,36 @@ body.framed #device {
   display: block;
 }
 
+#scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--c-black);
+  opacity: 0;
+  pointer-events: none;
+}
+#window {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.window-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-grouped-bg);
+  will-change: transform;
+}
+.page {
+  min-height: 100%;
+  background: var(--c-grouped-bg);
+}
+#window-glyph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
 #lock {
   position: absolute;
   inset: 0;
@@ -455,6 +485,11 @@ body.framed #device {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+#device[data-lock="unlocked"] .app { transition: transform var(--dur-press) linear; }
+.app.is-pressed { transform: scale(var(--press-scale)); }
+@media (prefers-reduced-motion: reduce) {
+  #device[data-lock="unlocked"] .app { transition: none; }
+}
 .app-label {
   width: 100%;
   margin-top: 5px;
@@ -580,6 +615,7 @@ body.framed #island { display: block; }
   border: 0;
   background: none;
   cursor: pointer;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 #device[data-app=""] #home-indicator { pointer-events: none; }

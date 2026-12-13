@@ -125,11 +125,13 @@
   --icon-radius-factor: 0.225;
   --glyph-scale: 0.6;
   --glyph-scale-profile: 0.78;
+  --press-scale: 0.9;
   --home-side: 27px;
   --dock-inset: 12px;
   --dock-bottom: 12px;
   --dock-height: 96px;
   --dock-radius: 34px;
+  --window-drag-radius: 36px;
   --widget-w: 338px;
   --widget-h: 158px;
   --widget-radius: 22px;
@@ -159,6 +161,7 @@
   --ease-in-out: ease-in-out;
   --hint-min-opacity: 0.45;
   --dur-press: 120ms;
+  --dur-press-hold: 160ms;
   --dur-segment: 250ms;
   --dur-reveal: 450ms;
   --dur-reveal-step: 80ms;

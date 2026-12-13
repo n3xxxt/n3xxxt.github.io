@@ -318,7 +318,8 @@ export class VelocityTracker {
       previous = sample;
     }
     if (times.length < TRACKER.minSamples) return 0;
-    const coefficients = fitPolynomial(times, values, TRACKER.fitDegree);
+    const degree = times.length > TRACKER.minSamples ? TRACKER.fitDegree : 1;
+    const coefficients = fitPolynomial(times, values, degree);
     if (!coefficients) return 0;
     const speed = coefficients[1] * MS_PER_SECOND;
     if (Math.abs(speed) < TRACKER.minVelocity) return 0;

@@ -1,4 +1,13 @@
-import { Controller, curve, durationMs, onFrame, requestFrame, verticalDrag } from './motion.js';
+import {
+  Controller,
+  SpringSimulation,
+  curve,
+  durationMs,
+  onFrame,
+  requestFrame,
+  springDescription,
+  verticalDrag,
+} from './motion.js';
 
 const WEEKDAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
 const MONTHS_GENITIVE = [
@@ -27,6 +36,22 @@ const UNLOCK = {
 };
 const UNLOCK_KEYS = new Set(['Enter', ' ', 'ArrowUp']);
 
+const WINDOW = {
+  dragShrinkSpan: 0.6,
+  dragShrink: 0.5,
+  dragLift: 0.25,
+  glyphFadeEnd: 0.12,
+  homeShrink: 0.08,
+  scrimAlpha: 0.25,
+  labelFrom: 0.5,
+  labelGain: 4,
+  closeDistance: 60,
+  flingVelocity: -700,
+  closeVelocityMin: -4,
+  coveredDrag: 0.5,
+  pressSlop: 18,
+};
+
 function required(selector, parent = document) {
   const element = parent.querySelector(selector);
   if (!element) throw new Error(`os.js: не найден элемент ${selector}`);
@@ -36,7 +61,7 @@ function required(selector, parent = document) {
 const root = document.documentElement;
 const device = required('#device');
 const screen = required('.screen');
-const canvas = { scale: 0, height: 0 };
+const canvas = { scale: 0, width: 0, height: 0 };
 const wallpaper = required('#wallpaper', device);
 const lock = required('#lock', device);
 const hint = required('.lock-hint', lock);
@@ -111,6 +136,7 @@ function fit() {
   const dpr = Math.min(window.devicePixelRatio, parseFloat(token('--max-dpr')));
   device.style.setProperty('--hairline', `${1 / (k * dpr)}px`);
   canvas.scale = k;
+  canvas.width = canvasWidth;
   canvas.height = height;
   syncHint();
   paintWallpaper(canvasWidth, height, Math.round(rect.width * dpr), Math.round(rect.height * dpr));
@@ -272,3 +298,327 @@ document.addEventListener('keydown', (event) => {
 });
 
 onFrame(renderUnlock);
+
+function tokenNumber(name) {
+  const value = parseFloat(token(name));
+  if (!Number.isFinite(value)) throw new Error(`os.js: токен ${name} не число`);
+  return value;
+}
+
+function springOf(kind) {
+  return springDescription(tokenNumber(`--spring-${kind}-stiffness`), tokenNumber(`--spring-${kind}-ratio`));
+}
+
+function clamp(value, low, high) {
+  return Math.min(Math.max(value, low), high);
+}
+
+function lerp(from, to, progress) {
+  return from + (to - from) * progress;
+}
+
+const scrim = required('#scrim', device);
+const appWindow = required('#window', device);
+const windowContent = required('.window-content', appWindow);
+const glyph = required('#window-glyph', device);
+const indicator = required('#home-indicator', device);
+const statusLabel = required('.sb-label', device);
+const barLabel = required('.bar-label', indicator);
+
+const appOpen = new Controller({ lower: 0, upper: 1 });
+const appDrag = new Controller();
+const springs = { open: springOf('open'), close: springOf('close'), back: springOf('back') };
+const screenRadius = tokenNumber('--screen-radius');
+const dragRadius = tokenNumber('--window-drag-radius');
+const iconRadiusFactor = tokenNumber('--icon-radius-factor');
+const pressHoldMs = durationMs(token('--dur-press-hold'));
+
+const windowLayers = [
+  { element: appWindow, willChange: 'transform' },
+  { element: glyph, willChange: 'transform, opacity' },
+  { element: home, willChange: 'transform' },
+  { element: scrim, willChange: 'opacity' },
+  { element: statusLabel, willChange: 'opacity' },
+  { element: barLabel, willChange: 'opacity' },
+];
+const windowStyles = [
+  [appWindow, ['transform', 'clip-path']],
+  [glyph, ['transform', 'opacity']],
+  [home, ['transform', 'visibility']],
+  [scrim, ['opacity', 'visibility']],
+  [wallpaper, ['visibility']],
+  [statusLabel, ['opacity']],
+  [barLabel, ['opacity']],
+];
+const coverable = [wallpaper, home, scrim];
+
+let app = null;
+let closing = false;
+let phase = 'idle';
+let windowStyled = false;
+let windowPromoted = false;
+
+function setPhase(value) {
+  if (phase === value) return;
+  phase = value;
+  device.setAttribute('data-phase', value);
+}
+
+function iconName(icon) {
+  const name = icon.querySelector('.app-label')?.textContent.trim() || icon.getAttribute('aria-label');
+  if (!name) throw new Error(`os.js: у иконки ${icon.dataset.launch} нет названия`);
+  return name;
+}
+
+function mountApp(id, container) {
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.dataset.app = id;
+  container.replaceChildren(page);
+}
+
+function launch(icon) {
+  if (app || device.getAttribute('data-lock') !== 'unlocked') return;
+  if (!(canvas.scale > 0)) throw new Error('os.js: приложение запущено до первой раскладки');
+  const tile = required('.tile', icon);
+  const label = iconName(icon);
+  const deviceBox = device.getBoundingClientRect();
+  const tileBox = tile.getBoundingClientRect();
+  const from = {
+    left: (tileBox.left - deviceBox.left) / canvas.scale,
+    top: (tileBox.top - deviceBox.top) / canvas.scale,
+    width: tile.offsetWidth,
+    height: tile.offsetHeight,
+  };
+  const glyphSize = Math.min(from.width, from.height);
+  const animated = !reducedMotion.matches;
+  app = { id: icon.dataset.launch, icon, from, radius: tile.offsetWidth * iconRadiusFactor, glyphSize };
+  appDrag.set(0);
+  closing = false;
+  device.setAttribute('data-app', app.id);
+  setPhase(animated ? 'opening' : 'open');
+  appWindow.setAttribute('aria-label', label);
+  appWindow.hidden = false;
+  mountApp(app.id, windowContent);
+  const glyphTile = tile.cloneNode(true);
+  glyphTile.style.setProperty('--s', `${glyphSize}px`);
+  glyph.replaceChildren(glyphTile);
+  glyph.hidden = false;
+  home.inert = true;
+  indicator.disabled = false;
+  appWindow.focus({ preventScroll: true });
+  if (animated) appOpen.animateWith(new SpringSimulation(springs.open, 0, 1, 0));
+  else appOpen.set(1);
+}
+
+function finish() {
+  const { icon } = app;
+  app = null;
+  closing = false;
+  appDrag.set(0);
+  appOpen.set(0);
+  device.setAttribute('data-app', '');
+  setPhase('idle');
+  appWindow.hidden = true;
+  appWindow.setAttribute('aria-label', '');
+  windowContent.replaceChildren();
+  glyph.hidden = true;
+  glyph.replaceChildren();
+  home.inert = false;
+  indicator.disabled = true;
+  icon.focus({ preventScroll: true });
+  requestFrame();
+}
+
+function close(velocity = 0) {
+  if (!app || closing) return;
+  closing = true;
+  setPhase('closing');
+  if (reducedMotion.matches) {
+    appOpen.set(0);
+    finish();
+    return;
+  }
+  appOpen.animateWith(new SpringSimulation(springs.close, appOpen.value, 0, velocity));
+}
+
+appOpen.onComplete(() => {
+  if (!app) return;
+  if (closing) {
+    finish();
+    return;
+  }
+  appOpen.set(1);
+  setPhase('open');
+});
+
+appDrag.onComplete(() => appDrag.set(0));
+
+function setWindowPromoted(promoted) {
+  if (windowPromoted === promoted) return;
+  windowPromoted = promoted;
+  for (const { element, willChange } of windowLayers) element.style.willChange = promoted ? willChange : '';
+}
+
+function clearWindowStyles() {
+  for (const [element, properties] of windowStyles) {
+    for (const property of properties) element.style.removeProperty(property);
+  }
+  setWindowPromoted(false);
+}
+
+function renderWindow() {
+  if (!app) {
+    if (windowStyled) {
+      clearWindowStyles();
+      windowStyled = false;
+    }
+    return;
+  }
+  windowStyled = true;
+  const { from, radius, glyphSize } = app;
+  const { width, height } = canvas;
+  const c = appOpen.value;
+  const d = Math.max(0, appDrag.value);
+  const resting = phase === 'open' && d === 0 && !appOpen.isAnimating && !appDrag.isAnimating;
+  const t = clamp01(d / (WINDOW.dragShrinkSpan * height));
+  const s = 1 - WINDOW.dragShrink * t;
+  const targetCenterX = width / 2;
+  const targetCenterY = height / 2 - WINDOW.dragLift * d;
+  const left = lerp(from.left, targetCenterX - (width * s) / 2, c);
+  const top = lerp(from.top, targetCenterY - (height * s) / 2, c);
+  const right = lerp(from.left + from.width, targetCenterX + (width * s) / 2, c);
+  const bottom = lerp(from.top + from.height, targetCenterY + (height * s) / 2, c);
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
+  const displayRadius = document.body.classList.contains('framed') ? screenRadius : 0;
+  const fullRadius = lerp(displayRadius, dragRadius, t);
+  const cornerRadius = lerp(radius, fullRadius, c);
+  const k = (right - left) / width;
+  const inset = (height - (bottom - top) / k) / 2;
+
+  setWindowPromoted(!resting);
+  if (resting) {
+    appWindow.style.removeProperty('transform');
+    appWindow.style.removeProperty('clip-path');
+  } else {
+    appWindow.style.transform = `translate(${centerX - width / 2}px, ${centerY - height / 2}px) scale(${k})`;
+    appWindow.style.clipPath = `inset(${inset}px 0 ${inset}px 0 round ${cornerRadius / k}px)`;
+  }
+
+  const glyphOpacity = clamp01(1 - c / WINDOW.glyphFadeEnd);
+  const glyphHidden = glyphOpacity === 0;
+  if (glyph.hidden !== glyphHidden) glyph.hidden = glyphHidden;
+  glyph.style.transform = `translate(${centerX - glyphSize / 2}px, ${centerY - glyphSize / 2}px)`;
+  glyph.style.opacity = String(glyphOpacity);
+
+  home.style.transform = `scale(${1 - WINDOW.homeShrink * c})`;
+  scrim.style.opacity = String(WINDOW.scrimAlpha * c);
+  const labelOpacity = String(clamp01((c - WINDOW.labelFrom) * WINDOW.labelGain));
+  statusLabel.style.opacity = labelOpacity;
+  barLabel.style.opacity = labelOpacity;
+
+  const covered = phase === 'open' && appDrag.value < WINDOW.coveredDrag;
+  for (const element of coverable) element.style.visibility = covered ? 'hidden' : '';
+}
+
+const indicatorGesture = verticalDrag(indicator, {
+  scale: () => canvas.scale,
+  onStart: () => {
+    if (!app || closing) return;
+    appDrag.stop();
+  },
+  onUpdate: (dy) => {
+    if (!app || closing) return;
+    appDrag.set(Math.max(0, appDrag.value - dy));
+  },
+  onEnd: (velocity) => {
+    if (!app || closing) return;
+    if (appDrag.value > WINDOW.closeDistance || velocity < WINDOW.flingVelocity) {
+      close(clamp(velocity / canvas.height, WINDOW.closeVelocityMin, 0));
+    } else if (reducedMotion.matches) {
+      appDrag.set(0);
+    } else {
+      appDrag.animateWith(new SpringSimulation(springs.back, appDrag.value, 0, -velocity));
+    }
+  },
+});
+
+indicator.addEventListener('click', () => {
+  if (indicatorGesture.consumeClickSuppression()) return;
+  close();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!app || event.key !== 'Escape') return;
+  event.preventDefault();
+  close();
+});
+
+let pressedIcon = null;
+let pressTracking = null;
+let pressCancelled = false;
+let pressTimer = 0;
+
+function releasePress() {
+  window.clearTimeout(pressTimer);
+  pressTimer = 0;
+  pressTracking = null;
+  if (!pressedIcon) return;
+  pressedIcon.classList.remove('is-pressed');
+  pressedIcon = null;
+}
+
+function holdPress() {
+  window.clearTimeout(pressTimer);
+  pressTimer = window.setTimeout(releasePress, pressHoldMs);
+}
+
+home.addEventListener('pointerdown', (event) => {
+  releasePress();
+  pressCancelled = false;
+  if (!event.isPrimary || event.button !== 0 || app || device.getAttribute('data-lock') !== 'unlocked') return;
+  const icon = event.target.closest('[data-launch]');
+  if (!icon) return;
+  pressedIcon = icon;
+  pressTracking = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  icon.classList.add('is-pressed');
+});
+
+document.addEventListener('pointermove', (event) => {
+  if (!pressTracking || event.pointerId !== pressTracking.pointerId) return;
+  const distance = Math.hypot(event.clientX - pressTracking.x, event.clientY - pressTracking.y) / canvas.scale;
+  if (distance <= WINDOW.pressSlop) return;
+  pressCancelled = true;
+  releasePress();
+});
+
+document.addEventListener('pointerup', (event) => {
+  if (!pressTracking || event.pointerId !== pressTracking.pointerId) return;
+  const icon = pressedIcon;
+  pressTracking = null;
+  if (icon.matches('a[href]') && icon.contains(event.target)) holdPress();
+  else releasePress();
+});
+
+document.addEventListener('pointercancel', (event) => {
+  if (!pressTracking || event.pointerId !== pressTracking.pointerId) return;
+  releasePress();
+});
+
+home.addEventListener('click', (event) => {
+  const icon = event.target.closest('[data-launch]');
+  if (!icon) return;
+  if (event.detail > 0 && pressCancelled) {
+    pressCancelled = false;
+    event.preventDefault();
+    return;
+  }
+  if (icon.matches('a[href]')) {
+    if (pressedIcon) holdPress();
+    return;
+  }
+  launch(icon);
+});
+
+onFrame(renderWindow);
