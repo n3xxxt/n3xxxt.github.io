@@ -1,8 +1,32 @@
 const VERSION = 'dev';
 const CACHE = `vizitka-${VERSION}`;
-const CDN_HOSTS = ['www.gstatic.com', 'fonts.gstatic.com', 'fonts.googleapis.com'];
+const SHELL = [
+  './',
+  'tokens.css',
+  'os.css',
+  'apps.css',
+  'js/os.js',
+  'js/motion.js',
+  'js/apps.js',
+  'fonts/Inter-Regular.woff2',
+  'fonts/Inter-Medium.woff2',
+  'fonts/Inter-SemiBold.woff2',
+  'fonts/Inter-Bold.woff2',
+  'manifest.json',
+  'favicon.svg',
+  'photo.jpg',
+  'photo_card.jpg',
+];
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    if (VERSION !== 'dev') {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(SHELL);
+    }
+    await self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
@@ -17,15 +41,15 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || VERSION === 'dev') return;
   const url = new URL(request.url);
-  const own = url.origin === self.location.origin;
-  if (!own && !CDN_HOSTS.includes(url.hostname)) return;
-  if (own && url.pathname.endsWith('/sw.js')) return;
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(request, { ignoreSearch: own });
+    let cached = await cache.match(request, { ignoreSearch: true });
+    if (!cached && request.mode === 'navigate') cached = await cache.match('./');
     if (cached) return cached;
     const response = await fetch(request);
-    if (response.ok && (response.type === 'basic' || response.type === 'cors')) {
+    if (response.ok && response.type === 'basic') {
       cache.put(request, response.clone());
     }
     return response;

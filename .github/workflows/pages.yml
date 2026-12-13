@@ -19,23 +19,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          flutter-version: 3.38.9
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-      - run: flutter build web --release --base-href /
-      - name: Версия кэша service worker
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+        working-directory: tests
+      - name: e2e
+        run: npm test
+        working-directory: tests
+        env:
+          CI: 1
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Подготовка артефакта и версия кэша service worker
         run: |
-          sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA}';/" build/web/sw.js
-          grep -q "const VERSION = '${GITHUB_SHA}';" build/web/sw.js
+          cp -R site _site
+          sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA}';/" _site/sw.js
+          grep -q "const VERSION = '${GITHUB_SHA}';" _site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: _site
 
   deploy:
     needs: build
