@@ -1,0 +1,219 @@
+:root {
+  --c-bg: #FFFFFF;
+  --c-grouped-bg: #F2F2F7;
+  --c-grouped-bg-2: #FFFFFF;
+  --c-grouped-bg-3: #F2F2F7;
+  --c-label: #000000;
+  --c-secondary-label: #3C3C4399;
+  --c-tertiary-label: #3C3C434D;
+  --c-quaternary-label: #3C3C432E;
+  --c-separator: #3C3C434A;
+  --c-opaque-separator: #C6C6C8;
+  --c-system-fill: #78788033;
+  --c-tertiary-system-fill: #7676801F;
+  --c-cell-highlight: #D1D1D6;
+  --c-segment-thumb: #FFFFFF;
+  --c-green: #34C759;
+  --c-tint: #C8401C;
+
+  --c-page-bg: #FBFAF8;
+  --c-page-surface: #F2F0EC;
+  --c-ink: #16161A;
+  --c-ink2: #55555C;
+  --c-ink3: #85858C;
+  --c-line: #E2DFD9;
+  --c-accent: #C8401C;
+  --c-on-accent: #FFFFFF;
+  --c-black: #000000;
+  --c-white: #FFFFFF;
+
+  --wp-stop-1: #F6C3A0;
+  --wp-stop-2: #EFA176;
+  --wp-stop-3: #E2804F;
+  --wp-glow-bottom: rgba(200, 64, 28, 0.30);
+  --wp-glow-top: rgba(200, 64, 28, 0.14);
+  --wp-glow-clear: rgba(200, 64, 28, 0);
+  --wp-ring: rgba(200, 64, 28, 0.06);
+  --wp-ring-width: 1.2px;
+
+  --c-lock-ink: #3D2216;
+  --c-lock-date: #3D2216D9;
+  --lock-text-shadow: none;
+  --lock-date-nudge: 1.4px;
+  --lock-time-size: 96px;
+  --lock-time-tracking: -2px;
+
+  --c-poster: #2B2124;
+  --c-poster-clear: #2B212400;
+  --c-poster-dim: rgba(255, 255, 255, 0.72);
+  --c-icon-label: #FFFFFF;
+  --shadow-icon-label: 0 0 4.46px rgba(0, 0, 0, 0.3);
+
+  --glass-dock: rgba(255, 255, 255, 0.30);
+  --glass-dock-border: rgba(255, 255, 255, 0.08);
+  --glass-notif: rgba(255, 255, 255, 0.55);
+
+  --ic-glyph: #FFFFFF;
+  --ic-profile-a: #F4F4F6;
+  --ic-profile-b: #D5D5DA;
+  --ic-profile-glyph: #8E8E93;
+  --ic-cases-a: #FFB547;
+  --ic-cases-b: #FF8A1F;
+  --ic-experience-a: #7D7AFF;
+  --ic-experience-b: #5856D6;
+  --ic-skills-a: #A5A5AB;
+  --ic-skills-b: #6E6E74;
+  --ic-contacts-a: #5CF777;
+  --ic-contacts-b: #0EBE2C;
+  --ic-mail-a: #21A0FF;
+  --ic-mail-b: #0A63F2;
+  --ic-shotscope-a: #FF8A5C;
+  --ic-shotscope-b: #C8401C;
+  --ic-team-a: #3A3A40;
+  --ic-team-b: #141416;
+  --ic-github-a: #4A4A50;
+  --ic-github-b: #1C1C1F;
+
+  --phone-bg: linear-gradient(145deg, #5B5C60 0%, #2B2C2F 18%, #1A1A1C 50%, #2B2C2F 82%, #55565A 100%);
+  --phone-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 0 0 3px #0B0B0C, 0 40px 100px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.2);
+  --screen-ring: 0 0 0 3px #0B0B0C;
+  --btn-side-bg: linear-gradient(90deg, #4A4B4F, #232427 60%, #38393C);
+  --btn-side-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+  --sb-time: 600 17px/17px var(--font-ui);
+  --sb-time-tracking: 0.5px;
+  --max-dpr: 2;
+
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-page: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --t-large-title: 700 34px/41px var(--font-ui);
+  --tr-large-title: 0.40px;
+  --t-title1: 400 28px/34px var(--font-ui);
+  --tr-title1: 0.38px;
+  --t-title2: 400 22px/28px var(--font-ui);
+  --tr-title2: -0.26px;
+  --t-title3: 400 20px/25px var(--font-ui);
+  --tr-title3: -0.45px;
+  --t-headline: 600 17px/22px var(--font-ui);
+  --tr-headline: -0.43px;
+  --t-body: 400 17px/22px var(--font-ui);
+  --tr-body: -0.43px;
+  --t-callout: 400 16px/21px var(--font-ui);
+  --tr-callout: -0.31px;
+  --t-subheadline: 400 15px/20px var(--font-ui);
+  --tr-subheadline: -0.23px;
+  --t-footnote: 400 13px/18px var(--font-ui);
+  --tr-footnote: -0.08px;
+  --t-caption1: 400 12px/16px var(--font-ui);
+  --tr-caption1: 0px;
+  --t-caption2: 400 11px/13px var(--font-ui);
+  --tr-caption2: 0.06px;
+
+  --canvas-w: 393px;
+  --inset-bottom-min: 20px;
+  --frame-inset-top: 54px;
+  --frame-inset-bottom: 34px;
+  --screen-radius: 55px;
+  --screen-radius-ratio: 0.0645;
+  --frame-radius-ratio: 0.0727;
+  --bezel: 12px;
+  --r-btn: 14px;
+  --r-btn-side: 3px;
+
+  --icon-size: 60px;
+  --icon-radius-factor: 0.225;
+  --glyph-scale: 0.6;
+  --glyph-scale-profile: 0.78;
+  --home-side: 27px;
+  --dock-inset: 12px;
+  --dock-bottom: 12px;
+  --dock-height: 96px;
+  --dock-radius: 34px;
+  --widget-w: 338px;
+  --widget-h: 158px;
+  --widget-radius: 22px;
+  --widget-photo-w: 170px;
+  --notif-radius: 20px;
+  --notif-inset: 8px;
+  --notif-glyph: 38px;
+  --notif-glyph-radius: 8.5px;
+  --indicator-w: 134px;
+  --indicator-h: 5px;
+  --indicator-radius: 3px;
+  --indicator-gap: 8px;
+  --indicator-hit-w: 160px;
+  --hit-min: 44px;
+  --island-w: 124px;
+  --island-h: 36px;
+  --island-radius: 18px;
+  --island-top: 11px;
+  --statusbar-h: 36px;
+  --statusbar-side: 34px;
+
+  --dur-unlock: 550ms;
+  --dur-relock: 300ms;
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --dur-hint: 1600ms;
+  --ease-in-out: ease-in-out;
+  --hint-min-opacity: 0.45;
+  --dur-press: 120ms;
+  --dur-segment: 250ms;
+  --dur-reveal: 450ms;
+  --dur-reveal-step: 80ms;
+  --dur-fade: 200ms;
+  --dur-toast: 1600ms;
+  --dur-lg: 500ms;
+  --dur-xs: 150ms;
+
+  --spring-open-stiffness: 260;
+  --spring-open-ratio: 0.88;
+  --spring-close-stiffness: 220;
+  --spring-close-ratio: 1;
+  --spring-back-stiffness: 260;
+  --spring-back-ratio: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #000000;
+    --c-grouped-bg: #000000;
+    --c-grouped-bg-2: #1C1C1E;
+    --c-grouped-bg-3: #2C2C2E;
+    --c-label: #FFFFFF;
+    --c-secondary-label: #EBEBF599;
+    --c-tertiary-label: #EBEBF54D;
+    --c-quaternary-label: #EBEBF529;
+    --c-separator: #54545899;
+    --c-opaque-separator: #38383A;
+    --c-system-fill: #7878805C;
+    --c-tertiary-system-fill: #7676803D;
+    --c-cell-highlight: #3A3A3C;
+    --c-segment-thumb: #636366;
+    --c-green: #30D158;
+    --c-tint: #F06A3F;
+
+    --c-page-bg: #111113;
+    --c-page-surface: #1A1A1D;
+    --c-ink: #EDEDEE;
+    --c-ink2: #A9A9B0;
+    --c-ink3: #77777E;
+    --c-line: #2A2A2E;
+    --c-accent: #F06A3F;
+
+    --wp-stop-1: #242225;
+    --wp-stop-2: #151416;
+    --wp-stop-3: #0C0B0C;
+    --wp-glow-bottom: rgba(240, 106, 63, 0.38);
+    --wp-glow-top: rgba(240, 106, 63, 0.10);
+    --wp-glow-clear: rgba(240, 106, 63, 0);
+    --wp-ring: rgba(255, 255, 255, 0.06);
+
+    --c-lock-ink: #FFFFFF;
+    --c-lock-date: #FFFFFFD9;
+    --lock-text-shadow: 0 0 12.55px #00000042;
+
+    --glass-dock: rgba(255, 255, 255, 0.12);
+    --glass-notif: rgba(28, 28, 30, 0.6);
+  }
+}
