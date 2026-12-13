@@ -16,6 +16,7 @@
   --c-green: #34C759;
   --c-tint: #C8401C;
   --c-toast-bg: #000000D9;
+  --c-seg-sep: #8E8E934D;
 
   --c-page-bg: #FBFAF8;
   --c-page-surface: #F2F0EC;
@@ -110,6 +111,9 @@
   --tr-caption1: 0px;
   --t-caption2: 400 11px/13px var(--font-ui);
   --tr-caption2: 0.06px;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
 
   --canvas-w: 393px;
   --inset-bottom-min: 20px;
@@ -172,6 +176,24 @@
   --reveal-shift: 6%;
   --r-pill: 999px;
   --toast-gap: 16px;
+  --photo-w: 120px;
+  --photo-ratio: 3 / 4;
+  --r-photo: 12px;
+  --photo-glyph: 40px;
+  --chevron-size: 16px;
+  --seg-radius: 9px;
+  --seg-pad-x: 3px;
+  --seg-pad-y: 2px;
+  --seg-min-h: 28px;
+  --seg-tab-pad-y: 6px;
+  --seg-thumb-radius: 7px;
+  --seg-thumb-inset: 1px;
+  --seg-thumb-shadow: 0 0 0 0.5px #0000000A, 0 3px 2.15px #0000000A, 0 3px 10.24px #0000001F;
+  --seg-sep-w: 1px;
+  --seg-sep-inset: 5px;
+  --seg-sep-radius: 0.5px;
+  --seg-pressed-scale: 0.95;
+  --seg-pressed-opacity: 0.2;
 
   --dur-unlock: 550ms;
   --dur-relock: 300ms;
@@ -179,6 +201,8 @@
   --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
   --dur-hint: 1600ms;
   --ease-in-out: ease-in-out;
+  --ease-standard: ease;
+  --ease-linear: linear;
   --hint-min-opacity: 0.45;
   --dur-press: 120ms;
   --dur-press-hold: 160ms;
@@ -190,6 +214,10 @@
   --dur-toast: 1600ms;
   --dur-lg: 500ms;
   --dur-xs: 150ms;
+  --dur-expand: 250ms;
+  --dur-switch: 250ms;
+  --dur-seg-fade: 470ms;
+  --dur-seg-sep: 412ms;
 
   --spring-open-stiffness: 260;
   --spring-open-ratio: 0.88;
@@ -197,6 +225,8 @@
   --spring-close-ratio: 1;
   --spring-back-stiffness: 260;
   --spring-back-ratio: 1;
+  --spring-seg-stiffness: 503.551;
+  --spring-seg-ratio: 1;
 }
 
 @media (prefers-color-scheme: dark) {

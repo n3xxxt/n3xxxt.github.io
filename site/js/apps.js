@@ -1,11 +1,15 @@
-import { durationMs } from './motion.js';
+import { Controller, SpringSimulation, curve, durationMs, onFrame, springDescription } from './motion.js';
 
 const SLOP = { mouse: 1, touch: 18 };
 const PRESS_TIMEOUT_MS = 100;
-const TEMPLATE_APPS = new Set(['experience', 'contacts']);
-const STUB_APPS = new Set(['profile', 'skills', 'cases']);
+const TAP_SLOP = 18;
+const LONG_PRESS_MS = 500;
+const DRAGGED_TOO_FAR_SQUARED = 50 * 50;
+const TEMPLATE_APPS = new Set(['profile', 'experience', 'skills', 'contacts']);
+const STUB_APPS = new Set(['cases']);
 
 const root = document.documentElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let current = null;
 
 function token(name) {
@@ -153,6 +157,7 @@ function setupMouseDrag(page, signal) {
     window.clearTimeout(resetTimer);
     suppressClick = false;
     if (!event.isPrimary || event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (event.target.closest('.segmented')) return;
     drag = {
       pointerId: event.pointerId,
       originY: event.clientY,
@@ -241,6 +246,576 @@ function setupCopy(container, signal) {
   signal.addEventListener('abort', () => window.clearTimeout(hideTimer));
 }
 
+function setupPhoto(page, signal) {
+  const frame = required('.photo', page);
+  const image = required('img', frame);
+
+  function show() {
+    frame.classList.add('is-loaded');
+  }
+
+  function fail() {
+    console.error(`apps.js: фото не загрузилось: ${image.getAttribute('src')}`);
+  }
+
+  if (image.complete) {
+    if (image.naturalWidth > 0) show();
+    else fail();
+    return;
+  }
+  image.addEventListener('load', show, { once: true, signal });
+  image.addEventListener('error', fail, { once: true, signal });
+}
+
+function setupApproach(page, signal) {
+  const items = [...page.querySelectorAll('.card.is-flip > .row')].map((row) => ({
+    row,
+    button: required('.row-main', row),
+    sub: required('.row-sub', row),
+  }));
+  if (!items.length) throw new Error('apps.js: нет строк аккордеона');
+  const lastIndex = items.length - 1;
+  const duration = durationMs(token('--dur-expand'));
+  const easing = curve(token('--ease-out-cubic'));
+  const corner = token('--ios-corner');
+  const controller = new Controller({ lower: 0, upper: 1 });
+  let open = items.findIndex(({ row }) => row.classList.contains('is-open'));
+  let flip = null;
+
+  function offsets() {
+    return items.map(({ row }) => row.offsetTop);
+  }
+
+  function extent(sub) {
+    return sub.offsetHeight + parseFloat(getComputedStyle(sub).marginTop);
+  }
+
+  function show(index) {
+    items.forEach(({ row, button, sub }, i) => {
+      const expanded = i === index;
+      row.classList.toggle('is-open', expanded);
+      button.setAttribute('aria-expanded', String(expanded));
+      sub.hidden = !expanded;
+    });
+  }
+
+  function render() {
+    if (!flip) return;
+    const progress = controller.value;
+    for (const { row, from, to, clip } of flip.moves) {
+      row.style.transform = `translateY(${lerp(from, to, progress)}px)`;
+      if (clip) row.style.clipPath = `inset(0 0 ${lerp(clip.from, clip.to, progress)}px 0 round 0 0 ${corner} ${corner})`;
+    }
+  }
+
+  function finish() {
+    if (!flip) return;
+    const done = flip;
+    flip = null;
+    controller.stop();
+    if (done.closing) {
+      done.closing.sub.hidden = true;
+      done.closing.sub.style.visibility = '';
+    }
+    for (const { row } of done.moves) {
+      row.style.transform = '';
+      row.style.clipPath = '';
+      row.style.willChange = '';
+    }
+  }
+
+  function start(next) {
+    const closing = open >= 0 ? items[open] : null;
+    const opening = next >= 0 ? items[next] : null;
+    const first = offsets();
+    const closeShift = closing ? extent(closing.sub) : 0;
+    const closed = open;
+    open = next;
+    items.forEach(({ row, button }, i) => {
+      row.classList.toggle('is-open', i === next);
+      button.setAttribute('aria-expanded', String(i === next));
+    });
+    if (opening) opening.sub.hidden = false;
+    if (closing) closing.sub.style.visibility = 'hidden';
+    const last = offsets();
+    const openShift = opening ? extent(opening.sub) : 0;
+    const moves = items.map(({ row }, k) => {
+      const clipFrom = k === next ? openShift : 0;
+      const clipTo = k === closed ? closeShift : 0;
+      return {
+        row,
+        from: first[k] - last[k],
+        to: closing && k > closed ? -closeShift : 0,
+        clip: k === lastIndex && (k === next || k === closed) ? { from: clipFrom, to: clipTo } : null,
+      };
+    }).filter(({ from, to, clip }) => from !== 0 || to !== 0 || clip);
+    for (const { row } of moves) row.style.willChange = 'transform';
+    flip = { moves, closing };
+    controller.set(0);
+    render();
+    controller.animateTo(1, duration, easing);
+  }
+
+  function toggle(index) {
+    finish();
+    const next = open === index ? -1 : index;
+    if (reducedMotion.matches) {
+      open = next;
+      show(next);
+      return;
+    }
+    start(next);
+  }
+
+  page.addEventListener('click', (event) => {
+    const button = event.target.closest('.card.is-flip .row-main');
+    if (!button) return;
+    toggle(items.findIndex((item) => item.button === button));
+  }, { signal });
+
+  const unsubscribe = onFrame(render);
+  controller.onComplete(finish);
+  signal.addEventListener('abort', () => {
+    unsubscribe();
+    controller.stop();
+    flip = null;
+  });
+}
+
+function setupSkills(page, signal) {
+  const control = required('.segmented', page);
+  const thumb = required('.segmented-thumb', control);
+  const tabs = [...control.querySelectorAll('[role="tab"]')];
+  const separators = [...control.querySelectorAll('.segmented-sep')];
+  const labels = tabs.map((tab) => required('.segmented-label', tab));
+  const fits = tabs.map((tab) => required('.segmented-fit', tab));
+  const switcher = required('.skills-switch', page);
+  const sources = [...page.querySelectorAll('template[data-skills-panel]')];
+  const count = tabs.length;
+  if (count < 2 || separators.length !== count - 1 || sources.length !== count) {
+    throw new Error('apps.js: сегменты, разделители и панели навыков не сходятся');
+  }
+  const selected = tabs.filter((tab) => tab.getAttribute('aria-selected') === 'true');
+  if (selected.length !== 1) throw new Error('apps.js: у сегментов должен быть ровно один выбранный');
+
+  const padX = tokenNumber('--seg-pad-x');
+  const padY = tokenNumber('--seg-pad-y');
+  const thumbInset = tokenNumber('--seg-thumb-inset');
+  const pressedOpacity = tokenNumber('--seg-pressed-opacity');
+  const pressedScale = tokenNumber('--seg-pressed-scale');
+  const spring = springDescription(tokenNumber('--spring-seg-stiffness'), tokenNumber('--spring-seg-ratio'));
+  const fadeMs = durationMs(token('--dur-seg-fade'));
+  const separatorMs = durationMs(token('--dur-seg-sep'));
+  const switchMs = durationMs(token('--dur-switch'));
+  const standard = curve(token('--ease-standard'));
+  const linear = curve(token('--ease-linear'));
+
+  const state = { group: tabs.indexOf(selected[0]), highlighted: tabs.indexOf(selected[0]), pressed: null, startedOnSelected: false };
+  let segments = [];
+  let outer = { width: 0, height: 0 };
+  let press = null;
+  const entries = [];
+
+  function controllerAt(value) {
+    const controller = new Controller({ lower: 0, upper: 1 });
+    controller.set(value);
+    return controller;
+  }
+
+  function springTween(value) {
+    const controller = controllerAt(1);
+    return {
+      controller,
+      from: value,
+      to: value,
+      get value() {
+        return lerp(this.from, this.to, controller.value);
+      },
+    };
+  }
+
+  function springTo(tween, target, begin = tween.value) {
+    tween.from = begin;
+    tween.to = target;
+    if (reducedMotion.matches) {
+      tween.from = target;
+      tween.controller.set(1);
+      return;
+    }
+    tween.controller.animateWith(new SpringSimulation(spring, 0, 1, 0));
+  }
+
+  function fadeTo(controller, target, ms, easing) {
+    if (reducedMotion.matches) controller.set(target);
+    else controller.animateTo(target, ms, easing);
+  }
+
+  const thumbPosition = springTween(0);
+  const thumbScale = springTween(1);
+  const contentScale = tabs.map(() => springTween(1));
+  const contentOpacity = tabs.map(() => controllerAt(1));
+  const separatorOpacity = separators.map((_, k) => controllerAt(state.highlighted === k || state.highlighted === k + 1 ? 0 : 1));
+  const targets = {
+    opacity: tabs.map(() => 1),
+    scale: tabs.map(() => 1),
+    separator: separators.map((_, k) => (state.highlighted === k || state.highlighted === k + 1 ? 0 : 1)),
+  };
+  const shown = { thumb: '', busy: false, opacity: [], scale: [], separator: [], panels: new Map() };
+
+  function thumbLeft(index) {
+    return segments[index].left - thumbInset;
+  }
+
+  function isThumbDragging() {
+    return state.startedOnSelected;
+  }
+
+  function render() {
+    const width = segments[0].width + 2 * thumbInset;
+    const scale = thumbScale.value;
+    const slack = width * (1 - scale);
+    let shift = slack / 2;
+    if (state.highlighted === 0) shift = 0;
+    else if (state.highlighted === count - 1) shift = slack;
+    const transform = `translateX(${thumbPosition.value + shift}px) scale(${scale})`;
+    if (transform !== shown.thumb) {
+      shown.thumb = transform;
+      thumb.style.transform = transform;
+    }
+    const busy = thumbPosition.controller.isAnimating || thumbScale.controller.isAnimating;
+    if (busy !== shown.busy) {
+      shown.busy = busy;
+      thumb.style.willChange = busy ? 'transform' : '';
+    }
+    labels.forEach((label, i) => {
+      const opacity = contentOpacity[i].value;
+      if (opacity !== shown.opacity[i]) {
+        shown.opacity[i] = opacity;
+        label.style.opacity = String(opacity);
+      }
+      const labelScale = contentScale[i].value;
+      if (labelScale !== shown.scale[i]) {
+        shown.scale[i] = labelScale;
+        label.style.transform = labelScale === 1 ? '' : `scale(${labelScale})`;
+      }
+    });
+    separators.forEach((separator, k) => {
+      const opacity = separatorOpacity[k].value;
+      if (opacity !== shown.separator[k]) {
+        shown.separator[k] = opacity;
+        separator.style.opacity = String(opacity);
+      }
+    });
+    for (const entry of entries) {
+      const opacity = entry.fade.value;
+      if (opacity !== shown.panels.get(entry)) {
+        shown.panels.set(entry, opacity);
+        entry.panel.style.opacity = String(opacity);
+      }
+    }
+  }
+
+  function syncSegments() {
+    tabs.forEach((_, i) => {
+      const isPressed = state.pressed === i;
+      const opacity = isPressed && state.highlighted !== i ? pressedOpacity : 1;
+      if (targets.opacity[i] !== opacity) {
+        targets.opacity[i] = opacity;
+        fadeTo(contentOpacity[i], opacity, fadeMs, standard);
+      }
+      const scale = isPressed && state.highlighted === i && isThumbDragging() ? pressedScale : 1;
+      if (targets.scale[i] !== scale) {
+        targets.scale[i] = scale;
+        springTo(contentScale[i], scale);
+      }
+    });
+    separators.forEach((_, k) => {
+      const opacity = state.highlighted === k || state.highlighted === k + 1 ? 0 : 1;
+      if (targets.separator[k] !== opacity) {
+        targets.separator[k] = opacity;
+        fadeTo(separatorOpacity[k], opacity, separatorMs, standard);
+      }
+    });
+  }
+
+  function moveThumb() {
+    const lowest = thumbLeft(0);
+    const highest = thumbLeft(count - 1);
+    springTo(thumbPosition, thumbLeft(state.highlighted), clamp(thumbPosition.value, lowest, highest));
+  }
+
+  function setHighlighted(index) {
+    if (state.highlighted === index) return;
+    state.highlighted = index;
+    moveThumb();
+  }
+
+  function playThumbScale(expanding) {
+    springTo(thumbScale, expanding ? 1 : pressedScale);
+  }
+
+  function leave(entry) {
+    entry.panel.removeAttribute('id');
+    entry.panel.setAttribute('aria-hidden', 'true');
+    entry.panel.inert = true;
+    entry.leaving = true;
+    if (reducedMotion.matches) remove(entry);
+    else entry.fade.animateTo(0, switchMs * entry.fade.value, linear);
+  }
+
+  function remove(entry) {
+    const position = entries.indexOf(entry);
+    if (position < 0) return;
+    entries.splice(position, 1);
+    shown.panels.delete(entry);
+    entry.panel.remove();
+  }
+
+  function addPanel(index, animated) {
+    const panel = sources[index].content.firstElementChild.cloneNode(true);
+    panel.id = 'skills-panel';
+    const fade = controllerAt(animated && !reducedMotion.matches ? 0 : 1);
+    const entry = { panel, fade, leaving: false };
+    entry.fade.onComplete(() => {
+      if (entry.leaving) remove(entry);
+    });
+    panel.style.opacity = String(entry.fade.value);
+    shown.panels.set(entry, entry.fade.value);
+    entries.push(entry);
+    switcher.append(panel);
+    if (fade.value < 1) fade.animateTo(1, switchMs, linear);
+  }
+
+  function swapPanel(index) {
+    for (const entry of entries.filter((item) => !item.leaving)) leave(entry);
+    addPanel(index, true);
+  }
+
+  function commit(index) {
+    if (index === state.group) return;
+    state.group = index;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    swapPanel(index);
+    if (!isThumbDragging()) setHighlighted(index);
+    syncSegments();
+  }
+
+  function segmentAt(x) {
+    const index = segments.findIndex((segment) => x <= segment.left + segment.width);
+    return index < 0 ? count - 1 : index;
+  }
+
+  function draggedTooFar(point) {
+    const halfWidth = outer.width / 2;
+    const halfHeight = outer.height / 2;
+    const dx = Math.max(0, Math.abs(point.x - halfWidth) - halfWidth);
+    const dy = Math.max(0, Math.abs(point.y - halfHeight) - halfHeight);
+    return dx * dx + dy * dy > DRAGGED_TOO_FAR_SQUARED;
+  }
+
+  function onDown(point) {
+    const segment = segmentAt(point.x);
+    state.startedOnSelected = segment === state.highlighted;
+    state.pressed = segment;
+    if (isThumbDragging()) playThumbScale(false);
+    syncSegments();
+  }
+
+  function onUpdate(point) {
+    const segment = segmentAt(point.x);
+    if (isThumbDragging()) {
+      state.pressed = segment;
+      setHighlighted(segment);
+    } else {
+      state.pressed = draggedTooFar(point) ? null : segment;
+    }
+    syncSegments();
+  }
+
+  function onEnd() {
+    const pressed = state.pressed;
+    if (isThumbDragging()) {
+      playThumbScale(true);
+      if (state.highlighted !== state.group) commit(state.highlighted);
+    } else if (pressed !== null) {
+      setHighlighted(pressed);
+      if (state.highlighted !== state.group) commit(state.highlighted);
+    }
+    state.pressed = null;
+    state.startedOnSelected = false;
+    syncSegments();
+  }
+
+  function onCancel() {
+    if (isThumbDragging()) playThumbScale(true);
+    state.pressed = null;
+    state.startedOnSelected = false;
+    syncSegments();
+  }
+
+  function onTapUp(point) {
+    if (isThumbDragging()) return;
+    const segment = segmentAt(point.x);
+    state.pressed = null;
+    if (segment !== state.group) commit(segment);
+    else syncSegments();
+  }
+
+  function localPoint(event, gesture) {
+    return { x: (event.clientX - gesture.originX) / gesture.scale, y: (event.clientY - gesture.originY) / gesture.scale };
+  }
+
+  function accept(gesture) {
+    gesture.accepted = true;
+    gesture.tapAlive = false;
+    window.clearTimeout(gesture.timer);
+  }
+
+  function cancelPress() {
+    if (!press) return;
+    window.clearTimeout(press.timer);
+    press = null;
+    onCancel();
+  }
+
+  control.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (press || isThumbDragging()) return;
+    const scale = scaleOf(control);
+    const box = control.getBoundingClientRect();
+    const gesture = {
+      pointerId: event.pointerId,
+      kind: event.pointerType === 'mouse' ? 'mouse' : 'touch',
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: box.left + padX * scale,
+      originY: box.top + padY * scale,
+      scale,
+      accepted: false,
+      tapAlive: true,
+      timer: 0,
+    };
+    const point = localPoint(event, gesture);
+    const last = segments[count - 1];
+    if (point.x < 0 || point.x > last.left + last.width || point.y < 0 || point.y > outer.height - 2 * padY) return;
+    control.setPointerCapture(event.pointerId);
+    gesture.timer = window.setTimeout(() => {
+      if (press === gesture && gesture.tapAlive) accept(gesture);
+    }, LONG_PRESS_MS);
+    press = gesture;
+    onDown(point);
+  }, { signal });
+
+  control.addEventListener('pointermove', (event) => {
+    if (!press || event.pointerId !== press.pointerId) return;
+    if (!press.accepted) {
+      const dx = (event.clientX - press.startX) / press.scale;
+      const dy = (event.clientY - press.startY) / press.scale;
+      if (Math.hypot(dx, dy) > TAP_SLOP) {
+        press.tapAlive = false;
+        window.clearTimeout(press.timer);
+      }
+      if (Math.abs(dx) > SLOP[press.kind]) accept(press);
+    }
+    if (press.accepted) onUpdate(localPoint(event, press));
+  }, { signal });
+
+  control.addEventListener('pointerup', (event) => {
+    if (!press || event.pointerId !== press.pointerId) return;
+    const gesture = press;
+    press = null;
+    window.clearTimeout(gesture.timer);
+    if (gesture.accepted) {
+      onEnd();
+      return;
+    }
+    onCancel();
+    if (gesture.tapAlive) onTapUp(localPoint(event, gesture));
+  }, { signal });
+
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    control.addEventListener(type, (event) => {
+      if (press && event.pointerId === press.pointerId) cancelPress();
+    }, { signal });
+  }
+
+  control.addEventListener('mousedown', (event) => event.preventDefault(), { signal });
+
+  function activate(index) {
+    commit(index);
+    tabs[index].focus();
+  }
+
+  control.addEventListener('keydown', (event) => {
+    const index = tabs.indexOf(event.target.closest('[role="tab"]'));
+    if (index < 0) return;
+    const targets = {
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    activate(targets[event.key]);
+  }, { signal });
+
+  control.addEventListener('click', (event) => {
+    if (event.detail !== 0) return;
+    const index = tabs.indexOf(event.target.closest('[role="tab"]'));
+    if (index >= 0 && index !== state.group) activate(index);
+  }, { signal });
+
+  function layout() {
+    const unit = scaleOf(control);
+    const boxes = tabs.map((tab) => tab.getBoundingClientRect());
+    segments = boxes.map((box) => ({ left: (box.left - boxes[0].left) / unit, width: box.width / unit }));
+    outer = { width: control.offsetWidth, height: control.offsetHeight };
+    thumb.style.width = `${segments[0].width + 2 * thumbInset}px`;
+    fits.forEach((fit, i) => {
+      fit.style.transform = '';
+      const natural = fit.getBoundingClientRect().width / unit;
+      const fitScale = Math.min(1, segments[i].width / natural);
+      if (fitScale < 1) fit.style.transform = `scale(${fitScale})`;
+    });
+    const target = thumbLeft(state.highlighted);
+    if (thumbPosition.controller.isAnimating) springTo(thumbPosition, target);
+    else {
+      thumbPosition.from = target;
+      thumbPosition.to = target;
+      thumbPosition.controller.set(1);
+    }
+    render();
+  }
+
+  const resize = new ResizeObserver(layout);
+  resize.observe(control);
+  layout();
+  addPanel(state.group, false);
+  render();
+
+  const unsubscribe = onFrame(render);
+  signal.addEventListener('abort', () => {
+    unsubscribe();
+    resize.disconnect();
+    window.clearTimeout(press?.timer);
+    if (press && control.hasPointerCapture(press.pointerId)) control.releasePointerCapture(press.pointerId);
+    press = null;
+    const controllers = [
+      thumbPosition.controller,
+      thumbScale.controller,
+      ...contentScale.map((tween) => tween.controller),
+      ...contentOpacity,
+      ...separatorOpacity,
+      ...entries.map((entry) => entry.fade),
+    ];
+    for (const controller of controllers) controller.stop();
+  });
+}
+
 export function mountApp(id, container) {
   unmountApp(container);
   container.append(appContent(id));
@@ -252,6 +827,11 @@ export function mountApp(id, container) {
       setupRows(page, abort.signal);
       setupMouseDrag(page, abort.signal);
     }
+    if (id === 'profile') {
+      setupPhoto(page, abort.signal);
+      setupApproach(page, abort.signal);
+    }
+    if (id === 'skills') setupSkills(page, abort.signal);
     if (id === 'contacts') setupCopy(container, abort.signal);
   } catch (error) {
     abort.abort();

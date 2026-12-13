@@ -206,6 +206,186 @@
   }
 }
 
+.profile-photo {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--ios-section-first);
+}
+.photo {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--photo-w);
+  aspect-ratio: var(--photo-ratio);
+  overflow: hidden;
+  border-radius: var(--r-photo);
+  background: var(--c-tertiary-system-fill);
+  color: var(--c-secondary-label);
+}
+.photo-glyph {
+  width: var(--photo-glyph);
+  height: var(--photo-glyph);
+  fill: currentColor;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.photo.is-loaded img { opacity: 1; }
+.profile-name,
+.profile-role,
+.profile-city {
+  text-align: center;
+}
+.profile-name {
+  margin: 16px 0 0;
+  font: var(--t-title1);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tr-title1);
+}
+.profile-role {
+  margin: 4px 0 0;
+  font: var(--t-subheadline);
+  letter-spacing: var(--tr-subheadline);
+  color: var(--c-secondary-label);
+}
+.profile-city {
+  margin: 2px 0 0;
+  font: var(--t-footnote);
+  letter-spacing: var(--tr-footnote);
+  color: var(--c-secondary-label);
+}
+.row-pitch { font-weight: var(--fw-semibold); }
+
+button.row-main {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row-chevron {
+  flex: none;
+  width: var(--chevron-size);
+  height: var(--chevron-size);
+  margin: 3px 0 0 8px;
+  fill: currentColor;
+  color: var(--c-tint);
+  transition: transform var(--dur-expand) var(--ease-out-cubic);
+}
+.row.is-open .row-chevron { transform: rotate(90deg); }
+
+.card.is-flip {
+  overflow: visible;
+  border-radius: unset;
+  background: none;
+}
+.is-flip > .row {
+  align-items: flex-start;
+  background: var(--c-grouped-bg-2);
+}
+.is-flip > .row:first-child {
+  border-top-left-radius: var(--ios-corner);
+  border-top-right-radius: var(--ios-corner);
+}
+.is-flip > .row:last-child {
+  border-bottom-left-radius: var(--ios-corner);
+  border-bottom-right-radius: var(--ios-corner);
+}
+.is-flip > .row + .row {
+  margin-top: 0;
+  min-height: calc(var(--ios-row-min) + var(--ios-hairline));
+  padding-top: calc(11px + var(--ios-hairline));
+}
+.is-flip > .row + .row::before { top: 0; }
+.is-flip > .row.is-pressed { background: var(--c-cell-highlight); }
+.is-flip > .row:has(.row-main:focus-visible) {
+  outline: 2px solid var(--c-tint);
+  outline-offset: -2px;
+}
+
+.segmented {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  margin-top: var(--ios-section-first);
+  padding: var(--seg-pad-y) var(--seg-pad-x);
+  overflow: hidden;
+  border-radius: var(--seg-radius);
+  background: var(--c-tertiary-system-fill);
+  touch-action: pan-y;
+}
+.segmented-thumb {
+  position: absolute;
+  top: var(--seg-pad-y);
+  bottom: var(--seg-pad-y);
+  left: var(--seg-pad-x);
+  z-index: 1;
+  border-radius: var(--seg-thumb-radius);
+  background: var(--c-segment-thumb);
+  box-shadow: var(--seg-thumb-shadow);
+  transform-origin: 0 50%;
+}
+.segmented-sep {
+  flex: none;
+  align-self: stretch;
+  width: var(--seg-sep-w);
+  margin: var(--seg-sep-inset) 0;
+  border-radius: var(--seg-sep-radius);
+  background: var(--c-seg-sep);
+}
+.segmented-tab {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--seg-min-h);
+  margin: 0;
+  padding: var(--seg-tab-pad-y) 0;
+  border: 0;
+  border-radius: var(--seg-thumb-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.segmented-tab:focus-visible {
+  outline: 2px solid var(--c-tint);
+  outline-offset: -2px;
+}
+.segmented-label {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.segmented-tab:first-of-type .segmented-label { transform-origin: 0 50%; }
+.segmented-tab:last-of-type .segmented-label { transform-origin: 100% 50%; }
+.segmented-fit {
+  flex: none;
+  font: var(--t-footnote);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tr-footnote);
+  white-space: nowrap;
+}
+.skills-switch { display: grid; }
+.skills-switch > * {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: stretch;
+}
+
 #toast {
   position: absolute;
   left: 0;
@@ -233,5 +413,6 @@
   .reveal { animation: none; }
   .nav-middle,
   .nav-title,
+  .row-chevron,
   #toast { transition: none; }
 }

@@ -257,6 +257,71 @@
     </div>
   </main>
 
+  <template id="tpl-profile">
+    <div class="page" data-app="profile">
+      <div class="nav">
+        <div class="nav-bg"></div>
+        <div class="nav-line"></div>
+        <div class="nav-bar"><span class="nav-middle" aria-hidden="true">Обо&nbsp;мне</span></div>
+      </div>
+      <div class="nav-large"><h2 class="nav-title">Обо&nbsp;мне</h2></div>
+      <div class="content">
+        <div class="profile-photo reveal" style="--i: 0">
+          <div class="photo">
+            <svg class="photo-glyph" aria-hidden="true"><use href="#g-person_fill"/></svg>
+            <img src="photo.jpg" alt="" decoding="async">
+          </div>
+        </div>
+        <h3 class="profile-name reveal" style="--i: 1">Андрей Никитцев</h3>
+        <p class="profile-role">Flutter-разработчик&nbsp;· основатель&nbsp;NotDoneByOne</p>
+        <p class="profile-city">Воронеж</p>
+        <section class="section reveal" style="--i: 2">
+          <div class="card">
+            <div class="row">
+              <div class="row-body">
+                <div class="row-title row-pitch">Строю продукты, команды и&nbsp;процессы там, где&nbsp;ещё&nbsp;нет&nbsp;готовых&nbsp;решений.</div>
+                <div class="row-detail">Разрабатываю мобильные приложения в&nbsp;Surf. В&nbsp;своей команде NotDoneByOne прошёл путь от&nbsp;идеи до&nbsp;продукта в&nbsp;сторе: собрал людей, процессы и&nbsp;инфраструктуру&nbsp;с&nbsp;нуля.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section headed">
+          <h3 class="section-head">Что&nbsp;я&nbsp;привношу</h3>
+          <div class="card is-flip">
+            <div class="row is-open">
+              <div class="row-body">
+                <button type="button" class="row-main row-title" aria-expanded="true" aria-controls="approach-0">Собираю команду&nbsp;с&nbsp;нуля</button>
+                <div class="row-sub" id="approach-0">Нахожу людей и&nbsp;распределяю роли: мобильная разработка, бэкенд, QA, аналитика. Строю структуру с&nbsp;руководителями направлений и&nbsp;регулярный ритм&nbsp;работы.</div>
+              </div>
+              <svg class="row-chevron" aria-hidden="true"><use href="#g-chevron_forward"/></svg>
+            </div>
+            <div class="row">
+              <div class="row-body">
+                <button type="button" class="row-main row-title" aria-expanded="false" aria-controls="approach-1">Работаю в&nbsp;неопределённости</button>
+                <div class="row-sub" id="approach-1" hidden>Превращаю размытую идею в&nbsp;требования, архитектуру и&nbsp;план версий. Закладываю гибкость туда, где&nbsp;правила будут&nbsp;меняться.</div>
+              </div>
+              <svg class="row-chevron" aria-hidden="true"><use href="#g-chevron_forward"/></svg>
+            </div>
+            <div class="row">
+              <div class="row-body">
+                <button type="button" class="row-main row-title" aria-expanded="false" aria-controls="approach-2">Выстраиваю процессы</button>
+                <div class="row-sub" id="approach-2" hidden>Повторяющуюся работу превращаю в&nbsp;понятный процесс: критерии приёмки до&nbsp;кода, независимая проверка, решения&nbsp;по&nbsp;метрикам.</div>
+              </div>
+              <svg class="row-chevron" aria-hidden="true"><use href="#g-chevron_forward"/></svg>
+            </div>
+            <div class="row">
+              <div class="row-body">
+                <button type="button" class="row-main row-title" aria-expanded="false" aria-controls="approach-3">Отвечаю за&nbsp;результат&nbsp;целиком</button>
+                <div class="row-sub" id="approach-3" hidden>Беру проект на&nbsp;себя: от&nbsp;разбора ТЗ&nbsp;и&nbsp;оценки до&nbsp;сборки для&nbsp;QA&nbsp;и&nbsp;релиза. Нахожу пробелы в&nbsp;требованиях до&nbsp;того, как&nbsp;они&nbsp;станут&nbsp;багами.</div>
+              </div>
+              <svg class="row-chevron" aria-hidden="true"><use href="#g-chevron_forward"/></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </template>
+
   <template id="tpl-experience">
     <div class="page" data-app="experience">
       <div class="nav">
@@ -302,6 +367,64 @@
             </div>
           </div>
         </section>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-skills">
+    <div class="page" data-app="skills">
+      <div class="nav">
+        <div class="nav-bg"></div>
+        <div class="nav-line"></div>
+        <div class="nav-bar"><span class="nav-middle" aria-hidden="true">Навыки</span></div>
+      </div>
+      <div class="nav-large"><h2 class="nav-title">Навыки</h2></div>
+      <div class="content">
+        <div class="segmented" role="tablist" aria-label="Навыки">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" class="segmented-tab" role="tab" id="skills-tab-0" aria-selected="true" aria-controls="skills-panel" tabindex="0"><span class="segmented-label"><span class="segmented-fit">Мобильная</span></span></button>
+          <span class="segmented-sep" aria-hidden="true"></span>
+          <button type="button" class="segmented-tab" role="tab" id="skills-tab-1" aria-selected="false" aria-controls="skills-panel" tabindex="-1"><span class="segmented-label"><span class="segmented-fit">Инженерные</span></span></button>
+          <span class="segmented-sep" aria-hidden="true"></span>
+          <button type="button" class="segmented-tab" role="tab" id="skills-tab-2" aria-selected="false" aria-controls="skills-panel" tabindex="-1"><span class="segmented-label"><span class="segmented-fit">Лидерство</span></span></button>
+        </div>
+        <div class="skills-switch"></div>
+        <template data-skills-panel>
+          <section class="section headed" role="tabpanel" aria-labelledby="skills-tab-0">
+            <h3 class="section-head">Мобильная разработка</h3>
+            <div class="card">
+              <div class="row"><div class="row-body"><div class="row-title">Flutter, Dart 3</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Elementary, BLoC, RxDart</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Drift, Dio, freezed</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">auto_route, go_router</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Widget- и&nbsp;golden-тесты</div></div></div>
+            </div>
+          </section>
+        </template>
+        <template data-skills-panel>
+          <section class="section headed" role="tabpanel" aria-labelledby="skills-tab-1">
+            <h3 class="section-head">Инженерные практики</h3>
+            <div class="card">
+              <div class="row"><div class="row-body"><div class="row-title">CI/CD: GitHub Actions, GitLab CI</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Статический анализ&nbsp;и&nbsp;ревью</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Аналитика и&nbsp;мониторинг&nbsp;крашей</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">ИИ-агенты в&nbsp;разработке</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Self-hosted инфраструктура</div></div></div>
+            </div>
+          </section>
+        </template>
+        <template data-skills-panel>
+          <section class="section headed" role="tabpanel" aria-labelledby="skills-tab-2">
+            <h3 class="section-head">Лидерство</h3>
+            <div class="card">
+              <div class="row"><div class="row-body"><div class="row-title">Сборка команды&nbsp;и&nbsp;ролей</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Планирование версий&nbsp;и&nbsp;оценка</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Работа с&nbsp;ТЗ&nbsp;и&nbsp;аналитиками</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Процессы в&nbsp;Jira</div></div></div>
+              <div class="row"><div class="row-body"><div class="row-title">Доклады и&nbsp;менторство</div></div></div>
+            </div>
+          </section>
+        </template>
       </div>
     </div>
   </template>
