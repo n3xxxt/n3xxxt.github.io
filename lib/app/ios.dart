@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Системные цвета iOS для светлой и тёмной темы.
 @immutable
@@ -173,22 +172,22 @@ class IosText extends ThemeExtension<IosText> {
     required this.caption2,
   });
 
-  /// Собирает шкалу с цветом `label` темы и шрифтом Inter при [fonts].
-  factory IosText.build(IosColors c, {required bool fonts}) {
+  /// Собирает шкалу с цветом `label` темы и шрифтом Inter.
+  factory IosText.build(IosColors c) {
     TextStyle style(
       double size,
       double line,
       double spacing, {
       FontWeight weight = FontWeight.w400,
     }) {
-      final base = TextStyle(
+      return TextStyle(
+        fontFamily: AppFonts.inter,
         fontSize: size,
         height: line / size,
         letterSpacing: spacing,
         fontWeight: weight,
         color: c.label,
       );
-      return fonts ? GoogleFonts.inter(textStyle: base) : base;
     }
 
     return IosText(
@@ -272,6 +271,11 @@ extension IosThemeContext on BuildContext {
   IosColors get ios => Theme.of(this).extension<IosColors>()!;
 
   IosText get text => Theme.of(this).extension<IosText>()!;
+}
+
+/// Семейства шрифтов, встроенные в сборку через pubspec.yaml.
+abstract final class AppFonts {
+  static const String inter = 'Inter';
 }
 
 /// Геометрия iOS в логических пунктах канвы 393 pt.

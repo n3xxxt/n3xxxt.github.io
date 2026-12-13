@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart'
     show CupertinoTextThemeData, CupertinoThemeData;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'ios.dart';
 
@@ -91,14 +90,15 @@ extension AppThemeContext on BuildContext {
 abstract final class AppTheme {
   static const double cardRadius = 16;
 
-  static ThemeData light({bool useGoogleFonts = true}) =>
-      _build(AppTokens.light, Brightness.light, useGoogleFonts);
+  static ThemeData light() => _build(AppTokens.light, Brightness.light);
 
-  static ThemeData dark({bool useGoogleFonts = true}) =>
-      _build(AppTokens.dark, Brightness.dark, useGoogleFonts);
+  static ThemeData dark() => _build(AppTokens.dark, Brightness.dark);
 
-  static ThemeData _build(AppTokens t, Brightness brightness, bool fonts) {
-    final base = ThemeData(brightness: brightness).textTheme;
+  static ThemeData _build(AppTokens t, Brightness brightness) {
+    final base = ThemeData(
+      brightness: brightness,
+      fontFamily: AppFonts.inter,
+    ).textTheme;
     final styled = base.copyWith(
       labelSmall: TextStyle(
         fontSize: 12,
@@ -122,9 +122,9 @@ abstract final class AppTheme {
         color: t.ink,
       ),
     );
-    final textTheme = fonts ? GoogleFonts.interTextTheme(styled) : styled;
+    final textTheme = styled;
     final c = brightness == Brightness.light ? IosColors.light : IosColors.dark;
-    final ios = IosText.build(c, fonts: fonts);
+    final ios = IosText.build(c);
     final scheme =
         ColorScheme.fromSeed(
           seedColor: t.accent,
@@ -143,6 +143,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: AppFonts.inter,
       colorScheme: scheme,
       scaffoldBackgroundColor: c.systemGroupedBackground,
       textTheme: textTheme,

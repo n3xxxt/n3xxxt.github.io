@@ -10,7 +10,6 @@ import 'package:card_app/content.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 const _small = Size(320, 693);
 const _large = Size(393, 852);
@@ -20,12 +19,11 @@ Future<void> _pump(
   Widget app, [
   Size size = _large,
 ]) async {
-  GoogleFonts.config.allowRuntimeFetching = false;
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(useGoogleFonts: false),
+      theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,

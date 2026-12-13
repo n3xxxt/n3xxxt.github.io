@@ -204,7 +204,7 @@ class _OsShellState extends State<OsShell> with TickerProviderStateMixin {
             bottom: math.max(mq.padding.bottom, 20),
           );
     final size = _size;
-    final both = Listenable.merge([_open, _unlock]);
+    final both = Listenable.merge([_open, _unlock, _dragCtl]);
     final dark = Theme.of(context).brightness == Brightness.dark;
     Color barColor() => Color.lerp(
       dark ? Colors.white : const Color(0xFF3D2216),
@@ -221,7 +221,6 @@ class _OsShellState extends State<OsShell> with TickerProviderStateMixin {
           key: _stackKey,
           fit: StackFit.expand,
           children: [
-            const Wallpaper(),
             AnimatedBuilder(
               animation: both,
               child: RepaintBoundary(
@@ -233,19 +232,31 @@ class _OsShellState extends State<OsShell> with TickerProviderStateMixin {
               ),
               builder: (context, home) {
                 final c = _open.value.clamp(0.0, 1.0);
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    IgnorePointer(
-                      ignoring: _app != null || _unlock.value < 1,
-                      child: Transform.scale(scale: 1 - 0.08 * c, child: home),
-                    ),
-                    IgnorePointer(
-                      child: ColoredBox(
-                        color: Colors.black.withValues(alpha: 0.25 * c),
+                final coveredByApp =
+                    _app != null &&
+                    !_closing &&
+                    _open.status == AnimationStatus.completed &&
+                    _dragCtl.value < 0.5;
+                return Offstage(
+                  offstage: coveredByApp,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const Wallpaper(),
+                      IgnorePointer(
+                        ignoring: _app != null || _unlock.value < 1,
+                        child: Transform.scale(
+                          scale: 1 - 0.08 * c,
+                          child: home,
+                        ),
                       ),
-                    ),
-                  ],
+                      IgnorePointer(
+                        child: ColoredBox(
+                          color: Colors.black.withValues(alpha: 0.25 * c),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),

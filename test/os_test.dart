@@ -4,12 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:card_app/content.dart';
 import 'package:card_app/main.dart';
+import 'package:card_app/os/home_screen.dart';
 import 'package:card_app/os/registry.dart';
 
 Future<void> _pump(WidgetTester tester, Size size) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(const PhoneOS(useGoogleFonts: false));
+  await tester.pumpWidget(const PhoneOS());
   await tester.pump();
 }
 
@@ -72,6 +73,24 @@ void main() {
     await tester.tap(find.byTooltip(Content.homeIndicatorLabel));
     await tester.pumpAndSettle();
     expect(find.byType(ListView), findsNothing);
+    await _dispose(tester);
+  });
+
+  testWidgets('рабочий стол не рисуется под открытым приложением', (
+    tester,
+  ) async {
+    await _pump(tester, phone);
+    await _unlock(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.text(Content.appProfile));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsNothing);
+    expect(find.byType(HomeScreen, skipOffstage: false), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
     await _dispose(tester);
   });
 
