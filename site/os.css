@@ -104,17 +104,6 @@ h1 {
   color: var(--c-ink2);
 }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-.btn {
-  display: inline-block;
-  padding: 14px 22px;
-  border-radius: var(--r-btn);
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-  font-weight: 600;
-  font-size: 16px;
-  text-decoration: none;
-}
-.btn:hover { filter: brightness(1.08); }
 .link {
   color: var(--c-ink);
   font-weight: 500;
