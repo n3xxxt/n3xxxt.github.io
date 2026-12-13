@@ -227,6 +227,26 @@
   --spring-back-ratio: 1;
   --spring-seg-stiffness: 503.551;
   --spring-seg-ratio: 1;
+
+  --dur-page-route: 500ms;
+  --dur-page-settle: 350ms;
+  --curve-fast-ease-in-slow: 0.056 0.024 0.108 0.3085 0.198 0.541 0.3655 1 0.5465 0.989;
+  --ease-linear-to-ease-out: cubic-bezier(0.35, 0.91, 0.33, 0.97);
+  --ease-in-to-linear: cubic-bezier(0.67, 0.03, 0.65, 0.09);
+  --c-page-barrier: #00000018;
+  --c-page-shadow: #00000004;
+  --c-page-shadow-clear: #00000000;
+  --page-shadow-w: 5%;
+  --page-parallax: 0.333333;
+  --back-gesture-w: 20px;
+  --dur-btn-fade-out: 120ms;
+  --dur-btn-fade-in: 180ms;
+  --curve-emphasized: 0.05 0 0.133333 0.06 0.166666 0.4 0.208333 0.82 0.25 1;
+  --btn-pressed-opacity: 0.4;
+  --nav-back-min-w: 50px;
+  --nav-back-glyph-w: 11.25px;
+  --nav-back-glyph-h: 30.9375px;
+  --nav-middle-gap: 6px;
 }
 
 @media (prefers-color-scheme: dark) {

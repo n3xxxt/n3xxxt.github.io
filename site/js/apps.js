@@ -1,12 +1,13 @@
-import { Controller, SpringSimulation, curve, durationMs, onFrame, springDescription } from './motion.js';
+import { Controller, SpringSimulation, VelocityTracker, cubic, curve, durationMs, onFrame, springDescription } from './motion.js';
 
 const SLOP = { mouse: 1, touch: 18 };
 const PRESS_TIMEOUT_MS = 100;
 const TAP_SLOP = 18;
 const LONG_PRESS_MS = 500;
 const DRAGGED_TOO_FAR_SQUARED = 50 * 50;
-const TEMPLATE_APPS = new Set(['profile', 'experience', 'skills', 'contacts']);
-const STUB_APPS = new Set(['cases']);
+const TEMPLATE_APPS = new Set(['profile', 'cases', 'experience', 'skills', 'contacts']);
+const MIN_FLING_WIDTHS_PER_SECOND = 1;
+const SETTLE_THRESHOLD = 0.5;
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,19 +45,42 @@ function scaleOf(element) {
   return scale;
 }
 
+function templateContent(id) {
+  const template = document.getElementById(id);
+  if (!(template instanceof HTMLTemplateElement)) throw new Error(`apps.js: нет шаблона #${id}`);
+  return template.content.cloneNode(true);
+}
+
 function appContent(id) {
-  if (TEMPLATE_APPS.has(id)) {
-    const template = document.getElementById(`tpl-${id}`);
-    if (!(template instanceof HTMLTemplateElement)) throw new Error(`apps.js: нет шаблона #tpl-${id}`);
-    return template.content.cloneNode(true);
-  }
-  if (STUB_APPS.has(id)) {
-    const page = document.createElement('div');
-    page.className = 'page';
-    page.dataset.app = id;
-    return page;
-  }
+  if (TEMPLATE_APPS.has(id)) return templateContent(`tpl-${id}`);
   throw new Error(`apps.js: неизвестное приложение «${id}»`);
+}
+
+function threePointCubic(value) {
+  const points = String(value).trim().split(/\s+/).map(Number);
+  if (points.length !== 10 || !points.every(Number.isFinite)) {
+    throw new Error(`apps.js: кривая «${value}» — нужно 10 чисел`);
+  }
+  const [a1x, a1y, b1x, b1y, midX, midY, a2x, a2y, b2x, b2y] = points;
+  const restX = 1 - midX;
+  const restY = 1 - midY;
+  const first = cubic(a1x / midX, a1y / midY, b1x / midX, b1y / midY);
+  const second = cubic((a2x - midX) / restX, (a2y - midY) / restY, (b2x - midX) / restX, (b2y - midY) / restY);
+  return (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (t < midX) return first(t / midX) * midY;
+    return second((t - midX) / restX) * restY + midY;
+  };
+}
+
+function flipped(curveFn) {
+  return (t) => 1 - curveFn(1 - t);
+}
+
+function decelerate(t) {
+  const rest = 1 - t;
+  return 1 - rest * rest;
 }
 
 function setupNav(page, signal) {
@@ -139,7 +163,7 @@ function setupRows(page, signal) {
   signal.addEventListener('abort', release);
 }
 
-function setupMouseDrag(page, signal) {
+function setupMouseDrag(page, signal, isBlocked = () => false) {
   let drag = null;
   let suppressClick = false;
   let resetTimer = 0;
@@ -170,7 +194,7 @@ function setupMouseDrag(page, signal) {
   page.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (!drag.active) {
-      if (Math.abs(event.clientY - drag.originY) / drag.scale <= SLOP.mouse) return;
+      if (isBlocked() || Math.abs(event.clientY - drag.originY) / drag.scale <= SLOP.mouse) return;
       drag.active = true;
       suppressClick = true;
       page.setPointerCapture(event.pointerId);
@@ -816,6 +840,330 @@ function setupSkills(page, signal) {
   });
 }
 
+function setupStaticNav(page, signal) {
+  const bar = required('.nav-bg', page);
+  const line = required('.nav-line', page);
+  const underExtent = tokenNumber('--nav-under-extent');
+  const barAlpha = tokenNumber('--nav-bg-alpha');
+  let shown = null;
+
+  function update() {
+    const under = clamp(page.scrollTop / underExtent, 0, 1);
+    if (under === shown) return;
+    shown = under;
+    bar.style.opacity = String(lerp(1, barAlpha, under));
+    line.style.opacity = String(under);
+  }
+
+  page.addEventListener('scroll', update, { passive: true, signal });
+  update();
+}
+
+function setupBackButton(button, signal, onPress) {
+  const pressedOpacity = tokenNumber('--btn-pressed-opacity');
+  const fadeOutMs = durationMs(token('--dur-btn-fade-out'));
+  const fadeInMs = durationMs(token('--dur-btn-fade-in'));
+  const fadeOut = threePointCubic(token('--curve-emphasized'));
+  const fadeIn = curve(token('--ease-out-cubic'));
+  const controller = new Controller({ lower: 0, upper: 1 });
+  let held = false;
+  let wasHeld = false;
+  let shown = 0;
+  let pointerId = null;
+
+  function animate() {
+    if (controller.isAnimating) return;
+    wasHeld = held;
+    if (reducedMotion.matches) controller.animateTo(held ? 1 : 0, 0, fadeIn);
+    else if (held) controller.animateTo(1, fadeOutMs, fadeOut);
+    else controller.animateTo(0, fadeInMs, fadeIn);
+  }
+
+  function render() {
+    const value = controller.value;
+    if (value === shown) return;
+    shown = value;
+    button.style.opacity = value === 0 ? '' : String(lerp(1, pressedOpacity, decelerate(value)));
+  }
+
+  function setHeld(next) {
+    if (held === next) return;
+    held = next;
+    animate();
+  }
+
+  function release(event) {
+    if (event.pointerId !== pointerId) return;
+    pointerId = null;
+    setHeld(false);
+  }
+
+  button.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    pointerId = event.pointerId;
+    setHeld(true);
+  }, { signal });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, release, { signal });
+  button.addEventListener('click', onPress, { signal });
+
+  controller.onComplete(() => {
+    if (wasHeld !== held) animate();
+  });
+  const unsubscribe = onFrame(render);
+  signal.addEventListener('abort', () => {
+    unsubscribe();
+    controller.stop();
+  });
+}
+
+function setupBackGesture(page, signal, route) {
+  const zone = document.createElement('div');
+  zone.className = 'back-zone';
+  page.append(zone);
+  let arena = null;
+  let suppressClick = false;
+  let resetTimer = 0;
+
+  function logicalX(event, gesture) {
+    return event.clientX / gesture.scale;
+  }
+
+  function finish(gesture, velocity) {
+    if (arena !== gesture) return;
+    arena = null;
+    if (page.hasPointerCapture(gesture.pointerId)) page.releasePointerCapture(gesture.pointerId);
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      suppressClick = false;
+    });
+    if (gesture.accepted) route.dragEnd(velocity);
+  }
+
+  page.addEventListener('pointerdown', (event) => {
+    window.clearTimeout(resetTimer);
+    suppressClick = false;
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (arena || !route.canSwipeBack()) return;
+    const scale = scaleOf(page);
+    const box = page.getBoundingClientRect();
+    if ((event.clientX - box.left) / scale >= zone.offsetWidth) return;
+    arena = {
+      pointerId: event.pointerId,
+      slop: event.pointerType === 'mouse' ? SLOP.mouse : SLOP.touch,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: 0,
+      scale,
+      width: page.offsetWidth,
+      accepted: false,
+      tracker: new VelocityTracker(),
+    };
+  }, { signal });
+
+  page.addEventListener('pointermove', (event) => {
+    const gesture = arena;
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (!gesture.accepted) {
+      const dx = Math.abs(event.clientX - gesture.startX) / gesture.scale;
+      const dy = Math.abs(event.clientY - gesture.startY) / gesture.scale;
+      if (dx > gesture.slop && dx >= dy) {
+        gesture.accepted = true;
+        gesture.lastX = logicalX(event, gesture);
+        suppressClick = true;
+        page.setPointerCapture(event.pointerId);
+        route.dragStart();
+      } else {
+        if (dy > gesture.slop) arena = null;
+        return;
+      }
+    }
+    const x = logicalX(event, gesture);
+    gesture.tracker.add(event.timeStamp, x);
+    route.dragUpdate((x - gesture.lastX) / gesture.width);
+    gesture.lastX = x;
+  }, { signal });
+
+  page.addEventListener('pointerup', (event) => {
+    const gesture = arena;
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    finish(gesture, gesture.tracker.velocity(event.timeStamp) / gesture.width);
+  }, { signal });
+
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    page.addEventListener(type, (event) => {
+      const gesture = arena;
+      if (type === 'lostpointercapture' && event.target !== page) return;
+      if (gesture && event.pointerId === gesture.pointerId) finish(gesture, 0);
+    }, { signal });
+  }
+
+  page.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true, signal });
+
+  signal.addEventListener('abort', () => {
+    window.clearTimeout(resetTimer);
+    if (arena && page.hasPointerCapture(arena.pointerId)) page.releasePointerCapture(arena.pointerId);
+    arena = null;
+  });
+
+  return () => arena !== null;
+}
+
+function setupCases(list, container, signal) {
+  const routeMs = durationMs(token('--dur-page-route'));
+  const settleMs = durationMs(token('--dur-page-settle'));
+  const parallax = tokenNumber('--page-parallax');
+  const linear = curve(token('--ease-linear'));
+  const fastEaseInToSlowEaseOut = threePointCubic(token('--curve-fast-ease-in-slow'));
+  const linearToEaseOut = curve(token('--ease-linear-to-ease-out'));
+  const barrierCurve = curve(token('--ease-standard'));
+  const curves = {
+    push: { enter: fastEaseInToSlowEaseOut, leave: linearToEaseOut, shadow: linearToEaseOut },
+    pop: { enter: flipped(fastEaseInToSlowEaseOut), leave: curve(token('--ease-in-to-linear')), shadow: linearToEaseOut },
+    gesture: { enter: linear, leave: linear, shadow: linear },
+  };
+  const controller = new Controller({ lower: 0, upper: 1 });
+  let stack = null;
+
+  function setMoving(moving) {
+    stack.moving = moving;
+    const value = moving ? 'transform' : '';
+    for (const element of [stack.page, stack.shadow, list]) element.style.willChange = value;
+  }
+
+  function render() {
+    if (!stack?.moving) return;
+    const { enter, leave, shadow } = curves[stack.mode];
+    const value = controller.value;
+    const offset = `translateX(${(1 - enter(value)) * stack.width}px)`;
+    stack.page.style.transform = offset;
+    stack.shadow.style.transform = offset;
+    stack.shadow.style.opacity = String(shadow(value));
+    stack.barrier.style.opacity = String(barrierCurve(value));
+    list.style.transform = `translateX(${-leave(value) * parallax * stack.width}px)`;
+  }
+
+  function run(mode, target, ms, curveFn) {
+    if (!stack.moving) {
+      stack.mode = mode;
+      stack.width = container.offsetWidth;
+      setMoving(true);
+      render();
+    }
+    controller.animateTo(target, reducedMotion.matches ? 0 : ms, curveFn);
+  }
+
+  function closeDetail() {
+    const done = stack;
+    stack = null;
+    done.abort.abort();
+    done.page.remove();
+    done.barrier.remove();
+    done.shadow.remove();
+    list.style.transform = '';
+    list.style.willChange = '';
+    list.inert = false;
+    list.removeAttribute('aria-hidden');
+    done.source.focus({ preventScroll: true });
+  }
+
+  function settle() {
+    if (!stack) return;
+    if (controller.value <= 0) {
+      closeDetail();
+      return;
+    }
+    if (controller.value < 1) return;
+    render();
+    setMoving(false);
+    stack.page.style.transform = '';
+    stack.shadow.style.transform = '';
+    if (!stack.opened) {
+      stack.opened = true;
+      stack.back.focus({ preventScroll: true });
+    }
+  }
+
+  function startPop() {
+    stack.popping = true;
+    list.inert = false;
+    list.removeAttribute('aria-hidden');
+    stack.page.inert = true;
+  }
+
+  function pop() {
+    if (!stack || stack.popping) return;
+    startPop();
+    if (stack.mode === 'gesture') stack.mode = 'pop';
+    run('pop', 0, routeMs * controller.value, linear);
+  }
+
+  const route = {
+    canSwipeBack: () => Boolean(stack) && !stack.popping && !controller.isAnimating && controller.value === 1,
+    dragStart() {
+      stack.mode = 'gesture';
+      stack.width = container.offsetWidth;
+      setMoving(true);
+    },
+    dragUpdate(delta) {
+      controller.set(controller.value - delta);
+    },
+    dragEnd(velocity) {
+      const stay = Math.abs(velocity) >= MIN_FLING_WIDTHS_PER_SECOND ? velocity <= 0 : controller.value > SETTLE_THRESHOLD;
+      if (!stay) startPop();
+      controller.animateTo(stay ? 1 : 0, reducedMotion.matches ? 0 : settleMs, fastEaseInToSlowEaseOut);
+    },
+  };
+
+  function push(source) {
+    if (stack) return;
+    const id = source.dataset.case;
+    const fragment = templateContent(`tpl-case-${id}`);
+    const page = required('.page', fragment);
+    const back = required('.nav-back', page);
+    const abort = new AbortController();
+    signal.addEventListener('abort', () => abort.abort(), { once: true, signal: abort.signal });
+    const barrier = document.createElement('div');
+    barrier.className = 'page-barrier';
+    const shadow = document.createElement('div');
+    shadow.className = 'page-shadow';
+    stack = { page, back, source, barrier, shadow, abort, mode: 'push', width: 0, moving: false, opened: false, popping: false };
+    controller.set(0);
+    container.append(barrier, shadow, page);
+    list.inert = true;
+    list.setAttribute('aria-hidden', 'true');
+    try {
+      setupStaticNav(page, abort.signal);
+      setupRows(page, abort.signal);
+      const swiping = setupBackGesture(page, abort.signal, route);
+      setupMouseDrag(page, abort.signal, swiping);
+      setupBackButton(back, abort.signal, pop);
+    } catch (error) {
+      closeDetail();
+      throw error;
+    }
+    run('push', 1, routeMs, linear);
+  }
+
+  list.addEventListener('click', (event) => {
+    const source = event.target.closest('[data-case]');
+    if (source) push(source);
+  }, { signal });
+
+  controller.onComplete(settle);
+  const unsubscribe = onFrame(render);
+  signal.addEventListener('abort', () => {
+    unsubscribe();
+    controller.stop();
+    stack?.abort.abort();
+    stack = null;
+  });
+}
+
 export function mountApp(id, container) {
   unmountApp(container);
   container.append(appContent(id));
@@ -833,6 +1181,7 @@ export function mountApp(id, container) {
     }
     if (id === 'skills') setupSkills(page, abort.signal);
     if (id === 'contacts') setupCopy(container, abort.signal);
+    if (id === 'cases') setupCases(page, container, abort.signal);
   } catch (error) {
     abort.abort();
     container.replaceChildren();

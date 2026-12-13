@@ -386,6 +386,126 @@ button.row-main {
   justify-self: stretch;
 }
 
+.row-case .row-title {
+  font: var(--t-headline);
+  letter-spacing: var(--tr-headline);
+}
+.row-case .row-chevron {
+  margin-top: 0;
+  color: var(--c-tertiary-label);
+  transition: none;
+}
+.row-link .row-title { color: var(--c-tint); }
+.row-link-arrow {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-left: 8px;
+  fill: currentColor;
+  color: var(--c-tint);
+}
+
+.page[data-page="case"] {
+  z-index: 2;
+  touch-action: pan-y;
+}
+.page-barrier {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--c-page-barrier);
+  opacity: 0;
+  pointer-events: none;
+}
+.page-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--page-shadow-w) * -1);
+  z-index: 2;
+  width: var(--page-shadow-w);
+  background: linear-gradient(to left, var(--c-page-shadow), var(--c-page-shadow-clear));
+  opacity: 0;
+  pointer-events: none;
+}
+.back-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max(var(--back-gesture-w), calc(env(safe-area-inset-left, 0px) / var(--k, 1)));
+  height: 0;
+  pointer-events: none;
+}
+.nav-static .nav-bar { justify-content: flex-start; }
+.nav-lead {
+  display: flex;
+  flex: 1 1 0;
+  min-width: max-content;
+  margin-right: var(--nav-middle-gap);
+}
+.nav-lead,
+.nav-static .nav-middle {
+  position: relative;
+  top: 1px;
+}
+.nav-static .nav-middle {
+  flex: 0 1 auto;
+  min-width: 0;
+  opacity: 1;
+  transition: none;
+}
+.nav-static .nav-bar::after {
+  content: '';
+  flex: 1 1 0;
+  margin-left: var(--nav-middle-gap);
+}
+.nav-back {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: var(--nav-back-min-w);
+  height: var(--hit-min);
+  margin: 0;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--c-tint);
+  font: var(--t-body);
+  letter-spacing: var(--tr-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-back:focus-visible {
+  outline: 2px solid var(--c-tint);
+  outline-offset: -2px;
+}
+.nav-back-chevron {
+  flex: none;
+  width: var(--nav-back-glyph-w);
+  height: var(--nav-back-glyph-h);
+  position: relative;
+  top: 1.33px;
+  margin: 0 2px 0 6px;
+  fill: currentColor;
+}
+.nav-back-label {
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.case-title {
+  margin: 8px 0 0;
+  font: var(--t-title2);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tr-title2);
+}
+.case-role {
+  margin: 4px 0 0;
+  font: var(--t-subheadline);
+  letter-spacing: var(--tr-subheadline);
+  color: var(--c-secondary-label);
+}
+
 #toast {
   position: absolute;
   left: 0;
