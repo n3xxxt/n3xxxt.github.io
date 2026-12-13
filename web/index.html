@@ -23,7 +23,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" href="main.dart.js" as="script">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 
   <title>Андрей Никитцев</title>
 
@@ -148,23 +151,53 @@
       overscroll-behavior: none;
     }
     #loader {
-      position: absolute;
+      --sw: 100vw;
+      --ls-top: 18;
+      position: fixed;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
       background: #000;
-      color: #fff;
-      font-size: 14px;
+      z-index: 1;
       pointer-events: none;
+      --u: calc(var(--sw) / 393);
     }
-    #loader svg { width: 56px; height: 56px; animation: pulse 1.6s ease-in-out infinite; }
-    #loader span { opacity: 0.6; }
-    @keyframes pulse { 0%, 100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) {
-      #loader svg { animation: none; }
+    #loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #loader.ls-done { opacity: 0; transition: opacity 0.2s ease-out; }
+    .ls-clock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(var(--ls-top) * var(--u));
+      text-align: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #3D2216;
+      visibility: hidden;
+    }
+    #loader.ls-ready .ls-clock { visibility: visible; }
+    .ls-date {
+      position: relative;
+      top: calc(1.4 * var(--u));
+      left: calc(-0.22 * var(--u));
+      font-size: calc(20 * var(--u));
+      line-height: calc(25 * var(--u));
+      font-weight: 600;
+      letter-spacing: calc(-0.45 * var(--u));
+      color: rgba(61, 34, 22, 0.85);
+    }
+    .ls-time {
+      position: relative;
+      left: calc(-1 * var(--u));
+      font-size: calc(96 * var(--u));
+      line-height: calc(96 * var(--u));
+      font-weight: 700;
+      letter-spacing: calc(-2 * var(--u));
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ls-clock { color: #fff; text-shadow: 0 0 calc(12.5 * var(--u)) rgba(0, 0, 0, 0.26); }
+      .ls-date { color: rgba(255, 255, 255, 0.85); }
     }
 
     body.framed .shell {
@@ -209,6 +242,16 @@
       background: #000;
       box-shadow: 0 0 0 3px #0b0b0c;
       clip-path: inset(0 round calc(var(--h) * 0.0645));
+    }
+    body.framed #loader {
+      --sw: var(--w);
+      --ls-top: 72;
+      position: absolute;
+      inset: auto;
+      top: 0;
+      left: 0;
+      width: var(--w);
+      height: var(--h);
     }
     body.framed #app {
       position: absolute;
@@ -277,20 +320,142 @@
         <i class="btn-side r btn-power"></i>
       </div>
       <div class="screen">
-        <div id="app">
-          <div id="loader" role="status">
-            <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true">
-              <circle cx="24" cy="24" r="20"/>
-              <circle cx="24" cy="24" r="11"/>
-              <circle cx="24" cy="24" r="3" fill="#fff" stroke="none"/>
-            </svg>
-            <span>Загрузка…</span>
+        <div id="app"></div>
+        <div id="loader" aria-hidden="true">
+          <canvas></canvas>
+          <div class="ls-clock">
+            <div class="ls-date"></div>
+            <div class="ls-time"></div>
           </div>
         </div>
       </div>
     </div>
   </main>
 
+  <script>
+    (function () {
+      var loader = document.getElementById('loader');
+      var canvas = loader.querySelector('canvas');
+      var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (window.devicePixelRatio > 2) {
+        try {
+          Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 2; }, configurable: true });
+        } catch (e) {}
+      }
+
+      function paint() {
+        var dark = scheme.matches;
+        var accent = dark ? '240, 106, 63' : '200, 64, 28';
+        var w = loader.clientWidth;
+        var h = loader.clientHeight;
+        if (!w || !h) return;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        var c = canvas.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var base = c.createLinearGradient(0, 0, 0, h);
+        var stops = dark ? ['#242225', '#151416', '#0C0B0C'] : ['#F6C3A0', '#EFA176', '#E2804F'];
+        stops.forEach(function (color, i) { base.addColorStop(i / 2, color); });
+        c.fillStyle = base;
+        c.fillRect(0, 0, w, h);
+        function glow(x, y, r, a) {
+          var g = c.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, 'rgba(' + accent + ', ' + a + ')');
+          g.addColorStop(1, 'rgba(' + accent + ', 0)');
+          c.fillStyle = g;
+          c.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        glow(w * 0.5, h, h * 0.7, dark ? 0.38 : 0.30);
+        glow(w * 0.1, h * 0.05, h * 0.4, dark ? 0.10 : 0.14);
+        c.lineWidth = 1.2 * w / 393;
+        c.strokeStyle = dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(' + accent + ', 0.06)';
+        for (var i = 1; i <= 6; i++) {
+          c.beginPath();
+          c.arc(w * 0.5, h * 0.86, w * 0.18 * i, 0, Math.PI * 2);
+          c.stroke();
+        }
+        if (document.body.classList.contains('framed')) statusBar(c, w, dark);
+      }
+
+      function rrect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+      }
+
+      function statusBar(c, w, dark) {
+        var ink = dark ? '#FFFFFF' : '#3D2216';
+        var faded = dark ? 'rgba(255, 255, 255, ' : 'rgba(61, 34, 22, ';
+        c.save();
+        c.scale(w / 393, w / 393);
+        c.fillStyle = '#000';
+        rrect(c, (393 - 124) / 2, 11, 124, 36, 18);
+        c.fill();
+        c.fillStyle = ink;
+        c.strokeStyle = ink;
+        c.font = '600 17px Inter';
+        if ('letterSpacing' in c) c.letterSpacing = '0.5px';
+        if (loader.classList.contains('ls-ready')) c.fillText(clockText, 34, 35.2);
+        var x = 393 - 34 - 27 - 6 - 17 - 6 - 18;
+        for (var i = 0; i < 4; i++) {
+          var bar = 4 + i * 2.67;
+          rrect(c, x + i * 5, 35 - bar, 3, bar, 1);
+          c.fill();
+        }
+        x += 18 + 6;
+        c.lineWidth = 2;
+        c.lineCap = 'round';
+        [5, 9, 13].forEach(function (r) {
+          c.beginPath();
+          c.arc(x + 8.5, 35, r, -Math.PI * 0.75, -Math.PI * 0.25);
+          c.stroke();
+        });
+        c.beginPath();
+        c.arc(x + 8.5, 34, 1.6, 0, Math.PI * 2);
+        c.fill();
+        x += 17 + 6;
+        c.lineWidth = 1 / (dpr * w / 393);
+        c.strokeStyle = faded + '0.45)';
+        rrect(c, x + 0.5, 23, 23, 12, 4);
+        c.stroke();
+        rrect(c, x + 2.5, 25, 19, 8, 2);
+        c.fill();
+        c.fillStyle = faded + '0.5)';
+        rrect(c, x + 24.8, 27, 1.8, 4, 1);
+        c.fill();
+        c.restore();
+      }
+
+      var weekdays = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+      var months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+      var now = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      loader.querySelector('.ls-date').textContent = weekdays[(now.getDay() + 6) % 7] + ', ' + now.getDate() + ' ' + months[now.getMonth()];
+      var clockText = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      loader.querySelector('.ls-time').textContent = clockText;
+
+      var show = function () { loader.classList.add('ls-ready'); paint(); };
+      var weights = { Regular: '400', Medium: '500', SemiBold: '600', Bold: '700' };
+      var faces = Object.keys(weights).map(function (name) {
+        var face = new FontFace('Inter', 'url(assets/fonts/Inter-' + name + '.ttf)', { weight: weights[name] });
+        document.fonts.add(face);
+        return face.load();
+      });
+      Promise.all(faces).then(show, show);
+      setTimeout(show, 1500);
+      fetch('photo_card.jpg').catch(function () {});
+
+      paint();
+      window.addEventListener('resize', paint);
+      scheme.addEventListener('change', paint);
+      window.addEventListener('flutter-first-frame', function () {
+        setTimeout(function () {
+          loader.classList.add('ls-done');
+          setTimeout(function () { loader.remove(); }, 250);
+        }, 150);
+      }, { once: true });
+    })();
+  </script>
   <script>
     {{flutter_js}}
     {{flutter_build_config}}
@@ -300,7 +465,10 @@
           hostElement: document.querySelector('#app')
         });
         await appRunner.runApp();
-        document.getElementById('loader')?.remove();
+        setTimeout(function () { document.getElementById('loader')?.remove(); }, 3000);
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
         document.getElementById('app').addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
       }
     });

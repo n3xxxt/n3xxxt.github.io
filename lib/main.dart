@@ -8,16 +8,14 @@ void main() => runApp(const PhoneOS());
 
 /// Корневой виджет визитки: «телефон» с экраном блокировки и рабочим столом.
 class PhoneOS extends StatelessWidget {
-  const PhoneOS({super.key, this.useGoogleFonts = true});
-
-  final bool useGoogleFonts;
+  const PhoneOS({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
-      darkTheme: AppTheme.dark(useGoogleFonts: useGoogleFonts),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       builder: (context, child) => Material(
         type: MaterialType.transparency,

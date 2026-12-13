@@ -28,6 +28,10 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release --base-href /
+      - name: Версия кэша service worker
+        run: |
+          sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA}';/" build/web/sw.js
+          grep -q "const VERSION = '${GITHUB_SHA}';" build/web/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

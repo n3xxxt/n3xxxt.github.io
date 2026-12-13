@@ -52,7 +52,7 @@ class HomeScreen extends StatelessWidget {
         ),
       );
     }
-    return Stack(
+    final screen = Stack(
       fit: StackFit.expand,
       children: [
         Padding(
@@ -105,6 +105,14 @@ class HomeScreen extends StatelessWidget {
         ),
       ],
     );
+    return AnimatedBuilder(
+      animation: reveal,
+      child: screen,
+      builder: (context, child) => Opacity(
+        opacity: ((reveal.value - 0.1) / 0.5).clamp(0.0, 1.0),
+        child: child,
+      ),
+    );
   }
 }
 
@@ -128,12 +136,9 @@ class _Reveal extends StatelessWidget {
       child: child,
       builder: (context, child) {
         final p = ((reveal.value - 0.1 - index * 0.04) / 0.35).clamp(0.0, 1.0);
-        return Opacity(
-          opacity: p,
-          child: Transform.scale(
-            scale: 1.08 - 0.08 * Curves.easeOut.transform(p),
-            child: child,
-          ),
+        return Transform.scale(
+          scale: 1.08 - 0.08 * Curves.easeOut.transform(p),
+          child: child,
         );
       },
     );

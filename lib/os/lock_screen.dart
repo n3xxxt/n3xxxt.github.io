@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app/ios.dart';
@@ -197,37 +199,49 @@ class _PulsingHint extends StatefulWidget {
   State<_PulsingHint> createState() => _PulsingHintState();
 }
 
-class _PulsingHintState extends State<_PulsingHint>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
+class _PulsingHintState extends State<_PulsingHint> {
+  static const _halfPeriodMs = 1600;
+  static const _step = Duration(milliseconds: 80);
+  static const _minOpacity = 0.45;
+
+  final Stopwatch _clock = Stopwatch();
+  Timer? _timer;
+  double _opacity = _minOpacity;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-      _controller.value = 1;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+      _stop();
+      _opacity = 1;
+    } else if (_timer == null) {
+      _clock.start();
+      _timer = Timer.periodic(_step, (_) => setState(_tick));
     }
+  }
+
+  void _tick() {
+    final t = _clock.elapsedMilliseconds % (2 * _halfPeriodMs) / _halfPeriodMs;
+    final wave = Curves.easeInOut.transform(t <= 1 ? t : 2 - t);
+    _opacity = _minOpacity + (1 - _minOpacity) * wave;
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+    _clock.stop();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _stop();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(
-        begin: 0.45,
-        end: 1,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
+    return Opacity(
+      opacity: _opacity,
       child: Text(
         widget.text,
         textAlign: TextAlign.center,
