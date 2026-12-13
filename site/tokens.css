@@ -14,67 +14,69 @@
   --c-cell-highlight: #D1D1D6;
   --c-segment-thumb: #FFFFFF;
   --c-green: #34C759;
-  --c-tint: #C8401C;
+  --c-tint: #4A7300;
+  --c-marker: #C6F16B;
   --c-toast-bg: #000000D9;
   --c-seg-sep: #8E8E934D;
 
-  --c-page-bg: #FBFAF8;
-  --c-page-surface: #F2F0EC;
-  --c-ink: #16161A;
-  --c-ink2: #55555C;
-  --c-ink3: #85858C;
-  --c-line: #E2DFD9;
-  --c-accent: #C8401C;
-  --c-on-accent: #FFFFFF;
+  --c-page-bg: #F3F4F6;
+  --c-page-surface: #E8EAEE;
+  --c-ink: #13151A;
+  --c-ink2: #464C57;
+  --c-ink3: #5E6470;
+  --c-line: #D2D6DD;
+  --c-accent: #13151A;
+  --c-on-accent: #F3F4F6;
   --c-black: #000000;
   --c-white: #FFFFFF;
 
-  --wp-stop-1: #F6C3A0;
-  --wp-stop-2: #EFA176;
-  --wp-stop-3: #E2804F;
-  --wp-glow-bottom: rgba(200, 64, 28, 0.30);
-  --wp-glow-top: rgba(200, 64, 28, 0.14);
-  --wp-glow-clear: rgba(200, 64, 28, 0);
-  --wp-ring: rgba(200, 64, 28, 0.06);
+  --wp-stop-1: #F3F4F6;
+  --wp-stop-2: #E8EAEE;
+  --wp-stop-3: #D2D6DD;
+  --wp-glow-bottom: rgba(19, 21, 26, 0.08);
+  --wp-glow-top: rgba(19, 21, 26, 0.04);
+  --wp-glow-clear: rgba(19, 21, 26, 0);
+  --wp-ring: rgba(19, 21, 26, 0.05);
   --wp-ring-width: 1.2px;
 
-  --c-lock-ink: #3D2216;
-  --c-lock-date: #3D2216D9;
+  --c-lock-ink: #13151A;
+  --c-lock-date: #13151AD9;
   --lock-text-shadow: none;
   --lock-date-nudge: 1.4px;
   --lock-time-size: 96px;
   --lock-time-tracking: -2px;
 
-  --c-poster: #2B2124;
-  --c-poster-clear: #2B212400;
+  --c-poster: #13151A;
+  --c-poster-clear: #13151A00;
   --c-poster-dim: rgba(255, 255, 255, 0.72);
-  --c-icon-label: #FFFFFF;
-  --shadow-icon-label: 0 0 4.46px rgba(0, 0, 0, 0.3);
+  --c-icon-label: #13151A;
+  --shadow-icon-label: none;
 
   --glass-dock: rgba(255, 255, 255, 0.30);
   --glass-dock-border: rgba(255, 255, 255, 0.08);
   --glass-notif: rgba(255, 255, 255, 0.55);
 
-  --ic-glyph: #FFFFFF;
-  --ic-profile-a: #F4F4F6;
-  --ic-profile-b: #D5D5DA;
-  --ic-profile-glyph: #8E8E93;
-  --ic-cases-a: #FFB547;
-  --ic-cases-b: #FF8A1F;
-  --ic-experience-a: #7D7AFF;
-  --ic-experience-b: #5856D6;
-  --ic-skills-a: #A5A5AB;
-  --ic-skills-b: #6E6E74;
-  --ic-contacts-a: #5CF777;
-  --ic-contacts-b: #0EBE2C;
-  --ic-mail-a: #21A0FF;
-  --ic-mail-b: #0A63F2;
-  --ic-shotscope-a: #FF8A5C;
-  --ic-shotscope-b: #C8401C;
-  --ic-team-a: #3A3A40;
-  --ic-team-b: #141416;
-  --ic-github-a: #4A4A50;
-  --ic-github-b: #1C1C1F;
+  --ic-glyph: #ECEEF2;
+  --ic-tile-a: #3A3D44;
+  --ic-tile-b: #13151A;
+  --ic-profile-a: var(--ic-tile-a);
+  --ic-profile-b: var(--ic-tile-b);
+  --ic-cases-a: var(--ic-tile-a);
+  --ic-cases-b: var(--ic-tile-b);
+  --ic-experience-a: var(--ic-tile-a);
+  --ic-experience-b: var(--ic-tile-b);
+  --ic-skills-a: var(--ic-tile-a);
+  --ic-skills-b: var(--ic-tile-b);
+  --ic-contacts-a: var(--ic-tile-a);
+  --ic-contacts-b: var(--ic-tile-b);
+  --ic-mail-a: var(--ic-tile-a);
+  --ic-mail-b: var(--ic-tile-b);
+  --ic-shotscope-a: var(--ic-tile-a);
+  --ic-shotscope-b: var(--ic-tile-b);
+  --ic-team-a: var(--ic-tile-a);
+  --ic-team-b: var(--ic-tile-b);
+  --ic-github-a: var(--ic-tile-a);
+  --ic-github-b: var(--ic-tile-b);
 
   --phone-bg: linear-gradient(145deg, #5B5C60 0%, #2B2C2F 18%, #1A1A1C 50%, #2B2C2F 82%, #55565A 100%);
   --phone-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 0 0 3px #0B0B0C, 0 40px 100px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.2);
@@ -87,7 +89,9 @@
   --max-dpr: 2;
 
   --font-ui: 'Inter', system-ui, sans-serif;
-  --font-page: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-page: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --flair-head: "FLAR" 60, "VOLM" 0;
+  --flair-text: "FLAR" 0, "VOLM" 0;
 
   --t-large-title: 700 34px/41px var(--font-ui);
   --tr-large-title: 0.40px;
@@ -129,7 +133,9 @@
   --icon-size: 60px;
   --icon-radius-factor: 0.225;
   --glyph-scale: 0.6;
-  --glyph-scale-profile: 0.78;
+  --glyph-scale-profile: 0.5;
+  --mark-eyebrow: 16px;
+  --mark-gap: 8px;
   --press-scale: 0.9;
   --home-side: 27px;
   --dock-inset: 12px;
@@ -266,28 +272,34 @@
     --c-cell-highlight: #3A3A3C;
     --c-segment-thumb: #636366;
     --c-green: #30D158;
-    --c-tint: #F06A3F;
+    --c-tint: #C6F16B;
     --c-toast-bg: #FFFFFFD9;
 
-    --c-page-bg: #111113;
-    --c-page-surface: #1A1A1D;
-    --c-ink: #EDEDEE;
-    --c-ink2: #A9A9B0;
-    --c-ink3: #77777E;
-    --c-line: #2A2A2E;
-    --c-accent: #F06A3F;
+    --c-page-bg: #0E0F11;
+    --c-page-surface: #17191C;
+    --c-ink: #ECEEF2;
+    --c-ink2: #A0A6B0;
+    --c-ink3: #80868F;
+    --c-line: #2A2D33;
+    --c-accent: #ECEEF2;
+    --c-on-accent: #13151A;
 
-    --wp-stop-1: #242225;
-    --wp-stop-2: #151416;
-    --wp-stop-3: #0C0B0C;
-    --wp-glow-bottom: rgba(240, 106, 63, 0.38);
-    --wp-glow-top: rgba(240, 106, 63, 0.10);
-    --wp-glow-clear: rgba(240, 106, 63, 0);
-    --wp-ring: rgba(255, 255, 255, 0.06);
+    --wp-stop-1: #17191C;
+    --wp-stop-2: #121417;
+    --wp-stop-3: #0E0F11;
+    --wp-glow-bottom: rgba(198, 241, 107, 0.08);
+    --wp-glow-top: rgba(236, 238, 242, 0.04);
+    --wp-glow-clear: rgba(198, 241, 107, 0);
+    --wp-ring: rgba(255, 255, 255, 0.05);
 
     --c-lock-ink: #FFFFFF;
     --c-lock-date: #FFFFFFD9;
     --lock-text-shadow: 0 0 12.55px #00000042;
+
+    --c-icon-label: #FFFFFF;
+    --shadow-icon-label: 0 0 4.46px rgba(0, 0, 0, 0.3);
+    --ic-tile-a: #2A2D33;
+    --ic-tile-b: #17191C;
 
     --glass-dock: rgba(255, 255, 255, 0.12);
     --glass-notif: rgba(28, 28, 30, 0.6);

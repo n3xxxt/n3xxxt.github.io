@@ -27,28 +27,11 @@
   src: url(fonts/Inter-Bold.woff2) format('woff2');
 }
 @font-face {
-  font-family: 'Onest';
+  font-family: 'Commissioner';
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 100 900;
   font-display: swap;
-  src: url(fonts/Onest-cyrillic.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url(fonts/Onest-arrow.woff2) format('woff2');
-  unicode-range: U+2192;
-}
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url(fonts/Onest-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url(fonts/Commissioner-VF-sub.woff2) format('woff2');
 }
 
 :root {
@@ -78,10 +61,14 @@ body {
   background: var(--c-page-bg);
   color: var(--c-ink);
   font-family: var(--font-page);
+  font-variation-settings: var(--flair-text);
   -webkit-font-smoothing: antialiased;
 }
 .shell { display: block; height: 100%; }
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--mark-gap);
   margin: 0 0 20px;
   font-size: 13px;
   font-weight: 500;
@@ -90,11 +77,19 @@ body {
   color: var(--c-ink3);
 }
 h1 {
+  font-variation-settings: var(--flair-head);
   margin: 0 0 12px;
   font-size: clamp(44px, 5.5vw, 64px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
+}
+.eyebrow-mark {
+  flex: none;
+  width: var(--mark-eyebrow);
+  height: var(--mark-eyebrow);
+  --mk-s: currentColor;
+  --mk-d: currentColor;
 }
 .role {
   margin: 0 0 28px;
@@ -540,7 +535,7 @@ body.framed #device {
   display: block;
   fill: var(--ic-glyph);
 }
-.tile-profile .tile-glyph { fill: var(--ic-profile-glyph); }
+.tile-profile .tile-glyph { --mk-s: var(--ic-glyph); --mk-d: var(--c-marker); }
 .sprite {
   position: absolute;
   width: 0;

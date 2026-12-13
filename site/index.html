@@ -7,8 +7,8 @@
   <meta property="og:title" content="Андрей Никитцев">
   <meta property="og:description" content="Андрей Никитцев — Flutter-разработчик и основатель NotDoneByOne. Строю продукты, команды и процессы с нуля.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
 
   <meta name="mobile-web-app-capable" content="yes">
@@ -23,8 +23,7 @@
   <link rel="preload" href="fonts/Inter-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Onest-latin.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 900px)">
-  <link rel="preload" href="fonts/Onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 900px)">
+  <link rel="preload" href="fonts/Commissioner-VF-sub.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 900px)">
 
   <title>Андрей Никитцев</title>
 
@@ -60,7 +59,7 @@
 
   <main class="shell">
     <section class="intro">
-      <p class="eyebrow">Визитка&nbsp;· HTML, CSS и&nbsp;JS</p>
+      <p class="eyebrow"><svg class="eyebrow-mark" aria-hidden="true"><use href="#g-focus"/></svg>Визитка&nbsp;· HTML, CSS и&nbsp;JS</p>
       <h1>Андрей Никитцев</h1>
       <p class="role">Flutter-разработчик&nbsp;· основатель NotDoneByOne</p>
       <p class="lead">Это&nbsp;мой&nbsp;телефон. Разблокируйте его&nbsp;и&nbsp;откройте приложения&nbsp;— там опыт, кейсы и&nbsp;контакты.</p>
@@ -101,7 +100,7 @@
                 <button type="button" class="app" data-launch="profile">
                   <span class="tile tile-profile" aria-hidden="true">
                     <svg class="tile-bg" viewBox="0 0 100 100"><use href="#ts-icon" fill="url(#ig-profile)"/></svg>
-                    <svg class="tile-glyph"><use href="#g-person_crop_circle_fill"/></svg>
+                    <svg class="tile-glyph"><use href="#g-focus"/></svg>
                   </span>
                   <span class="app-label">Обо&nbsp;мне</span>
                 </button>
@@ -160,7 +159,7 @@
               <button type="button" class="app" data-launch="profile" aria-label="Обо&nbsp;мне">
                 <span class="tile tile-profile" aria-hidden="true">
                   <svg class="tile-bg" viewBox="0 0 100 100"><use href="#ts-icon" fill="url(#ig-profile)"/></svg>
-                  <svg class="tile-glyph"><use href="#g-person_crop_circle_fill"/></svg>
+                  <svg class="tile-glyph"><use href="#g-focus"/></svg>
                 </span>
               </button>
               <button type="button" class="app" data-launch="cases" aria-label="Кейсы">
@@ -615,7 +614,7 @@
   </template>
 
   <svg hidden class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="g-person_crop_circle_fill" viewBox="0 0 512 512"><path d="M256.5 475Q166.5 475 102 410.5Q37.5 346 37.5 256Q37.5 166 101.5 101.5Q165.5 37 255.5 37Q344.5 37 409.5 102Q474.5 167 474.5 256Q474.5 346 410 410.5Q345.5 475 256.5 475ZM182.5 212Q182.5 246 204 269.5Q225.5 293 256.5 293Q287.5 293 308.5 269.5Q329.5 246 329.5 212Q329.5 180 308.5 156.5Q287.5 133 256.5 133Q225.5 133 204 156.5Q182.5 180 182.5 212ZM386.5 383Q371.5 361 337 345Q302.5 329 256.5 329Q210.5 329 176 345Q141.5 361 125.5 383L124.5 386Q176.5 441 256.5 441Q335.5 441 387.5 386Z"/></symbol>
+    <symbol id="g-focus" viewBox="0 0 12 12"><path d="M0.75 4V0.75H4M8 0.75H11.25V4M11.25 8V11.25H8M4 11.25H0.75V8" style="fill: none; stroke: var(--mk-s); stroke-width: 1.5"/><rect x="4.5" y="4.5" width="3" height="3" style="fill: var(--mk-d)"/></symbol>
     <symbol id="g-briefcase_fill" viewBox="0 0 512 512"><path d="M162 109V128H350V109Q350 82 323 82H189Q162 82 162 109ZM492 191V246H20V191Q20 128 84 128H129V111Q129 51 190 51H323Q383 51 383 111V128H428Q492 128 492 191ZM84 461Q20 461 20 398V275H169V288Q169 316 197 316H314Q342 316 342 288V275H492V398Q492 461 428 461Z"/></symbol>
     <symbol id="g-clock_fill" viewBox="0 0 512 512"><path d="M256.5 475Q166.5 475 102 410.5Q37.5 346 37.5 256Q37.5 166 101.5 101.5Q165.5 37 255.5 37Q344.5 37 409.5 102Q474.5 167 474.5 256Q474.5 346 410 410.5Q345.5 475 256.5 475ZM143.5 279H255.5Q270.5 279 270.5 264V120Q270.5 114 266 109.5Q261.5 105 255.5 105Q241.5 105 241.5 120V249H143.5Q137.5 249 133 253.5Q128.5 258 128.5 264Q128.5 279 143.5 279Z"/></symbol>
     <symbol id="g-gear_alt_fill" viewBox="0 0 512 512"><path d="M208.5 470Q173.5 462 145.5 446L146.5 423Q148.5 400 132.5 385Q116.5 370 94.5 371L69.5 373Q52.5 346 43.5 313L63.5 296Q80.5 281 80.5 259Q80.5 237 63.5 222L42.5 204Q50.5 172 66.5 145L94.5 147Q116.5 148 132.5 133Q148.5 118 146.5 95L144.5 67Q171.5 51 203.5 43L222.5 63Q237.5 80 259 80Q280.5 80 295.5 63L312.5 44Q345.5 53 372.5 70L371.5 95Q370.5 118 385.5 133Q400.5 148 423.5 147L445.5 145Q461.5 173 469.5 208L454.5 222Q438.5 237 438.5 259Q438.5 281 454.5 296L468.5 309Q459.5 344 441.5 372L423.5 371Q400.5 370 385.5 385Q370.5 400 371.5 423L372.5 442Q344.5 460 308.5 469L295.5 455Q280.5 438 259 438Q237.5 438 222.5 455ZM255.5 347Q293.5 347 320.5 320Q347.5 293 347.5 256Q347.5 219 320.5 192Q293.5 165 255.5 165Q218.5 165 191.5 191.5Q164.5 218 164.5 256Q164.5 294 191.5 320.5Q218.5 347 255.5 347Z"/></symbol>
