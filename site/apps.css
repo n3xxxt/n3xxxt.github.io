@@ -525,7 +525,7 @@ button.row-main {
   background: var(--c-toast-bg);
   color: var(--c-bg);
   font: var(--t-subheadline);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--tr-subheadline);
 }
 

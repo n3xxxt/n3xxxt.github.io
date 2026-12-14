@@ -22,7 +22,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     if (VERSION !== 'dev') {
       const cache = await caches.open(CACHE);
-      await cache.addAll(SHELL);
+      await cache.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })));
     }
     await self.skipWaiting();
   })());
@@ -31,7 +31,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key !== CACHE) await caches.delete(key);
+      if (key.startsWith('vizitka-') && key !== CACHE) await caches.delete(key);
     }
     await self.clients.claim();
   })());
@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
     if (cached) return cached;
     const response = await fetch(request);
     if (response.ok && response.type === 'basic') {
-      cache.put(request, response.clone());
+      event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
     }
     return response;
   })());

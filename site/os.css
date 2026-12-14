@@ -60,8 +60,7 @@ html, body {
 body {
   background: var(--c-page-bg);
   color: var(--c-ink);
-  font-family: var(--font-page);
-  font-variation-settings: var(--flair-text);
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 .shell { display: block; height: 100%; }
@@ -70,19 +69,19 @@ body {
   align-items: center;
   gap: var(--mark-gap);
   margin: 0 0 20px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-size: var(--intro-eyebrow-size);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--intro-eyebrow-tracking);
   text-transform: uppercase;
   color: var(--c-ink3);
 }
 h1 {
   font-variation-settings: var(--flair-head);
   margin: 0 0 12px;
-  font-size: clamp(44px, 5.5vw, 64px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: var(--intro-title-size);
+  font-weight: var(--fw-semibold);
+  line-height: var(--intro-title-leading);
+  letter-spacing: var(--intro-title-tracking);
 }
 .eyebrow-mark {
   flex: none;
@@ -93,26 +92,26 @@ h1 {
 }
 .role {
   margin: 0 0 28px;
-  font-size: 20px;
+  font-size: var(--intro-role-size);
   color: var(--c-ink2);
 }
 .lead {
   margin: 0 0 36px;
   max-width: 460px;
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: var(--intro-lead-size);
+  line-height: var(--intro-lead-leading);
   color: var(--c-ink2);
 }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .link {
   color: var(--c-ink);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   text-decoration: none;
   border-bottom: 1px solid var(--c-line);
   padding-bottom: 2px;
 }
 .link:hover { border-bottom-color: var(--c-accent); }
-.hint { margin: 32px 0 0; max-width: 460px; font-size: 13px; line-height: 1.5; color: var(--c-ink3); }
+.hint { margin: 32px 0 0; max-width: 460px; font-size: var(--intro-hint-size); line-height: var(--intro-hint-leading); color: var(--c-ink3); }
 a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 
 .intro {
@@ -148,6 +147,8 @@ body.framed .shell {
   gap: 80px;
 }
 body.framed .intro {
+  font-family: var(--font-page);
+  font-variation-settings: var(--flair-text);
   position: static;
   width: auto;
   height: auto;
@@ -271,7 +272,7 @@ body.framed #device {
   left: calc(var(--tr-title3) / 2);
   top: var(--lock-date-nudge);
   font: var(--t-title3);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--tr-title3);
   color: var(--c-lock-date);
   text-shadow: var(--lock-text-shadow);
@@ -315,7 +316,7 @@ body.framed #device {
   flex: 1 1 0;
   min-width: 0;
   font: var(--t-subheadline);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--tr-subheadline);
   white-space: nowrap;
   overflow: hidden;
@@ -331,7 +332,7 @@ body.framed #device {
 .notif-text {
   margin: 0;
   font: var(--t-subheadline);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   letter-spacing: var(--tr-subheadline);
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -344,7 +345,7 @@ body.framed #device {
   margin: 16px 0 0;
   text-align: center;
   font: var(--t-subheadline);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   letter-spacing: var(--tr-subheadline);
   animation: lock-hint-pulse var(--dur-hint) var(--ease-in-out) infinite alternate;
 }
@@ -395,7 +396,7 @@ body.framed #device {
 }
 .widget-caption {
   font: var(--t-caption1);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--tr-caption1);
   text-transform: uppercase;
   white-space: nowrap;
@@ -404,7 +405,7 @@ body.framed #device {
 .widget-main { width: 180px; margin-top: auto; }
 .widget-name {
   font: var(--t-title3);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: var(--tr-title3);
   color: var(--c-white);
   white-space: nowrap;
@@ -431,13 +432,13 @@ body.framed #device {
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 100%;
+  border-radius: var(--r-round);
   background: var(--c-green);
 }
 .widget-status-text {
   min-width: 0;
   font: var(--t-footnote);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--tr-footnote);
   color: var(--c-white);
   white-space: nowrap;

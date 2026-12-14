@@ -1110,9 +1110,11 @@ function setupCases(list, container, signal) {
       setMoving(true);
     },
     dragUpdate(delta) {
+      if (stack.popping) return;
       controller.set(controller.value - delta);
     },
     dragEnd(velocity) {
+      if (stack.popping) return;
       const stay = Math.abs(velocity) >= MIN_FLING_WIDTHS_PER_SECOND ? velocity <= 0 : controller.value > SETTLE_THRESHOLD;
       if (!stay) startPop();
       controller.animateTo(stay ? 1 : 0, reducedMotion.matches ? 0 : settleMs, fastEaseInToSlowEaseOut);

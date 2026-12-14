@@ -30,7 +30,7 @@ Service worker при локальном запуске выключен (`VERSI
 cd tests && npm ci && npm test
 ```
 
-Chrome берётся из `CHROME_PATH`.
+Chrome берётся из `CHROME_PATH`, иначе из стандартного пути установки.
 
 ## Публикация
 

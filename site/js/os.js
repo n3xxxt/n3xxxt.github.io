@@ -340,11 +340,10 @@ const windowLayers = [
   { element: home, willChange: 'transform' },
   { element: scrim, willChange: 'opacity' },
   { element: statusLabel, willChange: 'opacity' },
-  { element: barLabel, willChange: 'opacity' },
 ];
 const windowStyles = [
   [appWindow, ['transform', 'clip-path']],
-  [glyph, ['transform', 'opacity']],
+  [glyph, ['transform', 'opacity', 'visibility']],
   [home, ['transform', 'visibility']],
   [scrim, ['opacity', 'visibility']],
   [wallpaper, ['visibility']],
@@ -398,6 +397,7 @@ function launch(icon) {
   glyphTile.style.setProperty('--s', `${glyphSize}px`);
   glyph.replaceChildren(glyphTile);
   glyph.hidden = false;
+  barLabel.style.willChange = 'opacity';
   home.inert = true;
   indicator.disabled = false;
   appWindow.focus({ preventScroll: true });
@@ -418,6 +418,7 @@ function finish() {
   unmountApp(windowContent);
   glyph.hidden = true;
   glyph.replaceChildren();
+  barLabel.style.removeProperty('will-change');
   home.inert = false;
   indicator.disabled = true;
   icon.focus({ preventScroll: true });
@@ -493,7 +494,7 @@ function renderWindow() {
 
   setWindowPromoted(!resting);
   if (resting) {
-    appWindow.style.removeProperty('transform');
+    appWindow.style.transform = 'translate(0px, 0px) scale(1)';
     appWindow.style.removeProperty('clip-path');
   } else {
     appWindow.style.transform = `translate(${centerX - width / 2}px, ${centerY - height / 2}px) scale(${k})`;
@@ -502,7 +503,7 @@ function renderWindow() {
 
   const glyphOpacity = clamp01(1 - c / WINDOW.glyphFadeEnd);
   const glyphHidden = glyphOpacity === 0;
-  if (glyph.hidden !== glyphHidden) glyph.hidden = glyphHidden;
+  glyph.style.visibility = glyphHidden ? 'hidden' : '';
   glyph.style.transform = `translate(${centerX - glyphSize / 2}px, ${centerY - glyphSize / 2}px)`;
   glyph.style.opacity = String(glyphOpacity);
 

@@ -91,6 +91,16 @@
   --font-page: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --flair-head: "FLAR" 60, "VOLM" 0;
   --flair-text: "FLAR" 0, "VOLM" 0;
+  --intro-eyebrow-size: 13px;
+  --intro-eyebrow-tracking: 0.12em;
+  --intro-title-size: clamp(44px, 5.5vw, 64px);
+  --intro-title-leading: 1.05;
+  --intro-title-tracking: -0.03em;
+  --intro-role-size: 20px;
+  --intro-lead-size: 17px;
+  --intro-lead-leading: 1.6;
+  --intro-hint-size: 13px;
+  --intro-hint-leading: 1.5;
 
   --t-large-title: 700 34px/41px var(--font-ui);
   --tr-large-title: 0.40px;
@@ -114,6 +124,7 @@
   --tr-caption1: 0px;
   --t-caption2: 400 11px/13px var(--font-ui);
   --tr-caption2: 0.06px;
+  --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
@@ -148,7 +159,6 @@
   --notif-radius: 20px;
   --notif-inset: 8px;
   --notif-glyph: 38px;
-  --notif-glyph-radius: 8.5px;
   --indicator-w: 134px;
   --indicator-h: 5px;
   --indicator-radius: 3px;
@@ -179,6 +189,7 @@
   --nav-bg-alpha: 0.94;
   --reveal-shift: 6%;
   --r-pill: 999px;
+  --r-round: 100%;
   --toast-gap: 16px;
   --photo-w: 120px;
   --photo-ratio: 3 / 4;
@@ -210,14 +221,11 @@
   --hint-min-opacity: 0.45;
   --dur-press: 120ms;
   --dur-press-hold: 160ms;
-  --dur-segment: 250ms;
   --dur-reveal: 450ms;
   --dur-reveal-step: 80ms;
   --dur-fade: 200ms;
   --dur-nav-title: 150ms;
   --dur-toast: 1600ms;
-  --dur-lg: 500ms;
-  --dur-xs: 150ms;
   --dur-expand: 250ms;
   --dur-switch: 250ms;
   --dur-seg-fade: 470ms;
