@@ -1,31 +1,37 @@
-# Андрей Никитцев — визитка
+# Визитка Андрея Никитцева
 
-Визитка-приложение на Flutter Web: Flutter-разработчик и основатель NotDoneByOne.
-Сайт: https://n3xxxt.github.io
+Визитка в виде телефона в браузере: статический сайт на HTML, CSS и JS без сборки. Адрес: https://n3xxxt.github.io
 
-На десктопе приложение показывается в рамке телефона рядом с коротким описанием, на мобильных — на весь экран.
+## Структура
 
-## Запуск
+- `site/` — всё, что публикуется
+  - `index.html` — страница
+  - `tokens.css` — все дизайн-токены
+  - `os.css`, `apps.css` — стили оболочки и приложений
+  - `js/os.js`, `js/motion.js`, `js/apps.js` — ES-модули
+  - `sw.js` — service worker, кэш оболочки по версии
+  - `manifest.json`, `fonts/`, `icons/`, фото и favicon
+- `tests/` — e2e на puppeteer-core
+- `.github/workflows/pages.yml` — тесты и публикация
+
+## Локальный запуск
+
+Подойдёт любой статический сервер из `site/`:
 
 ```
-flutter pub get
-flutter run -d chrome
+python3 -m http.server 8080 --directory site
 ```
 
-## Сборка
+Service worker при локальном запуске выключен (`VERSION = 'dev'`).
+
+## Тесты
 
 ```
-flutter build web --release
+cd tests && npm ci && npm test
 ```
 
-Результат — `build/web`.
-
-## Фото
-
-Положите фото в `web/photo.jpg` (соотношение 3:4, примерно 600×800). Приложение берёт его по относительному пути `photo.jpg`; без файла показывается заглушка.
+Chrome берётся из `CHROME_PATH`, иначе из стандартного пути установки.
 
 ## Публикация
 
-1. Создайте репозиторий `n3xxxt.github.io` на GitHub.
-2. В Settings → Pages выберите Source: GitHub Actions.
-3. Запушьте код в `main` — workflow `.github/workflows/pages.yml` соберёт и опубликует сайт.
+Push в `main`: workflow прогоняет e2e и публикует `site/`, версия service worker подставляется равной SHA коммита.
